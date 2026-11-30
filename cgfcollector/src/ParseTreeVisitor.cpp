@@ -263,7 +263,7 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
 #if LLVM_VERSION_MAJOR >=24
     const Name baseName = std::get<Name>(std::get<0>(procCompRef->v.thing.t).u);
 #else
-    const Name* baseNameptr = *std::get_if<Name>(&procCompRef->v.thing.base.u);
+    const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.base.u);
     if (!baseName ) return;
     const Name baseName = *baseNameptr;
 
@@ -529,7 +529,7 @@ void ParseTreeVisitor::Post(const TypeBoundProcedureStmt& s) {
 #if LLVM_VERSION_MAJOR >=24
     const auto& bindingNames=std::get<2>(withInterface->t);
 #else
-    const auto& bindingNames=withoutInterface->bindingNames;
+    const auto& bindingNames=withInterface->bindingNames;
 #endif
     for (const Name& n : bindingNames) {
       if (!n.symbol)
