@@ -264,7 +264,7 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
     const Name baseName = std::get<Name>(std::get<0>(procCompRef->v.thing.t).u);
 #else
     const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.base.u);
-    if (!baseName ) return;
+    if (!baseNameptr ) return;
     const Name baseName = *baseNameptr;
 
 #endif
