@@ -10,32 +10,11 @@
 #include "cage/generator/CallgraphGenerator.h"
 #include "cage/generator/FileExporter.h"
 
+#include "cage/CommandLineOpts.h"
+
 using namespace llvm;
 
-using namespace llvm::cl;
 
-static OptionCategory cageOpts("CaGe");
-
-static opt<bool> cageVerbose("cage-verbose", desc("Print debugging output"), cat(cageOpts), init(false));
-
-static opt<cage::PTAType> pta(
-    "pta", desc("Points-to analysis of indirect calls:"),
-    values(clEnumValN(cage::PTAType::No, "no", "Ignore indirect calls"),
-           clEnumValN(
-               cage::PTAType::BySignature, "signature",
-               "Treat all available valid function signatures for a given function pointer as potential call target ")),
-    cat(cageOpts), init(cage::PTAType::No));
-
-enum class OutputTypes { File, Embed };
-static bits<OutputTypes> outputTypeBits(desc("Where to output the graph"),
-                                        values(clEnumValN(OutputTypes::File, "file", " Output into separate file"),
-                                               clEnumValN(OutputTypes::Embed, "embed",
-                                                          "Embed the graph into the metacg section of the binary")),
-                                        cat(cageOpts));
-
-static opt<std::string> cgout("cg-file", desc("Output file for the generated call graph"), cat(cageOpts), init(""));
-
-static list<std::string> pluginPaths("plugin-paths", desc("option list"), cat(cageOpts), CommaSeparated);
 
 namespace cage {
 
@@ -69,7 +48,9 @@ PreservedAnalyses CaGe::run(Module& M, ModuleAnalysisManager& MA) {
   // (1) Output file name is explicitly given
   // (2) Option for file output is set, or
   // (3) No alternative output option is specified.
-  bool writeToFile = !cgout.empty() || outputTypeBits.isSet(OutputTypes::File) || outputTypeBits.getBits() == 0;
+
+
+  bool writeToFile = !cgout.empty() || is_contained(outputTypeBits,OutputTypes::File) || outputTypeBits.empty();
 
   // To determine output file, first check explicit option
   std::string outfile = cgout.getValue();
@@ -87,7 +68,7 @@ PreservedAnalyses CaGe::run(Module& M, ModuleAnalysisManager& MA) {
   if (writeToFile) {
     gen.addPlugin(std::make_unique<FileExporter>(outfile));
   }
-  if (outputTypeBits.isSet(OutputTypes::Embed)) {
+  if (is_contained(outputTypeBits, OutputTypes::Embed)) {
     gen.addPlugin(std::make_unique<GraphEmbedder>(M));
   }
 
@@ -106,40 +87,52 @@ PreservedAnalyses CaGe::run(Module& M, ModuleAnalysisManager& MA) {
 }
 }  // namespace cage
 
-llvm::PassPluginLibraryInfo getPluginInfo() {
-  return {
-    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", [](PassBuilder& PB) {
-    // allow registration via optlevel (non-lto)
+auto passBuilderCallbacks = [](PassBuilder& PB) {
+  // allow registration via optlevel (non-lto)
 #if LLVM_VERSION_MAJOR >= 20
-      PB.registerOptimizerLastEPCallback([](ModulePassManager& PM, OptimizationLevel, ThinOrFullLTOPhase) {
+  PB.registerOptimizerLastEPCallback([PB](ModulePassManager& PM, OptimizationLevel, ThinOrFullLTOPhase) {
 #else
-      PB.registerOptimizerLastEPCallback([](ModulePassManager& PM, OptimizationLevel) {
+  PB.registerOptimizerLastEPCallback([](ModulePassManager& PM, OptimizationLevel) {
 #endif
-        outs() << "Registering CaGe to run during opt\n";
-        PM.addPass(cage::CaGe());
+    outs() << "Registering CaGe to run during opt\n";
+    PM.addPass(cage::CaGe());
+  });
+
+  // registering via optlevel during lto appears to still be broken
+  PB.registerFullLinkTimeOptimizationLastEPCallback([](ModulePassManager& PM, OptimizationLevel o) {
+    outs() << "Registering CaGe to run during full LTO\n";
+    PM.addPass(cage::CaGe());
+  });
+
+  // allow registration via pipeline parser
+  PB.registerPipelineParsingCallback(
+      [](StringRef Name, ModulePassManager& MPM, ArrayRef<llvm::PassBuilder::PipelineElement>) {
+        if (Name == "CaGe") {
+          outs() << "Registering CaGe to run as pipeline described\n";
+          MPM.addPass(cage::CaGe());
+
+          return true;
+        } else {
+          outs() << "Did not register CaGe\n";
+        }
+        return false;
       });
+};
 
-      // registering via optlevel during lto appears to still be broken
-      PB.registerFullLinkTimeOptimizationLastEPCallback([](ModulePassManager& PM, OptimizationLevel o) {
-        outs() << "Registering CaGe to run during full LTO\n";
-        PM.addPass(cage::CaGe());
-      });
 
-      // allow registration via pipeline parser
-      PB.registerPipelineParsingCallback(
-          [](StringRef Name, ModulePassManager& MPM, ArrayRef<llvm::PassBuilder::PipelineElement>) {
-            if (Name == "CaGe") {
-              outs() << "Registering CaGe to run as pipeline described\n";
-              MPM.addPass(cage::CaGe());
+llvm::PassPluginLibraryInfo getPluginInfo() {
 
-              return true;
-            } else {
-              outs() << "Did not register CaGe\n";
-            }
-            return false;
-          });
-    }
+#if LLVM_VERSION_MAJOR >= 24
+  return {
+    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks,nullptr,parseArguments
   };
+#else
+  return {
+    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks,nullptr
+  };
+#endif
+
 }
 
 extern "C" LLVM_ATTRIBUTE_WEAK ::llvm::PassPluginLibraryInfo llvmGetPassPluginInfo() { return getPluginInfo(); }
+

@@ -11,7 +11,11 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/Basic/SourceManager.h"
+#if LLVM_VERSION_MAJOR >=24
+#include "clang/UnifiedSymbolResolution/USRGeneration.h"
+#else
 #include "clang/Index/USRGeneration.h"
+#endif
 #include "llvm/Support/Path.h"
 #include "llvm/Support/raw_ostream.h"
 

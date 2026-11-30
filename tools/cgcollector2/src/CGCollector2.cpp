@@ -76,8 +76,8 @@ enum class Collectors {
   All,
   None
 };
-static bits<Collectors> collectorBits(
-    desc("Builtin collections:"),
+
+static list<Collectors> collectorBits(    desc("Builtin collections:"),
     values(clEnumValN(Collectors::None, "None", "don't use collectors"),
            clEnumValN(Collectors::CodeStatistics, "CodeStatistics", "number of declared variables"),
            clEnumValN(Collectors::FileInfo, "FileInfo", "Filename and whether it is a system include"),
@@ -91,6 +91,7 @@ static bits<Collectors> collectorBits(
            clEnumValN(Collectors::UniqueTypes, "UniqueTypes", "number of unique types"),
            clEnumValN(Collectors::All, "All", "use all collectors")),
     cat(cgc));
+
 
 static opt<int> metacgFormatVersion("metacg-format-version",
                                     desc("metacg file version to output, values={2,4}, default=2"), init(2), cat(cgc));
@@ -269,50 +270,50 @@ int main(int argc, const char** argv) {
   constexpr int numberOfBuiltinCollectors = static_cast<std::underlying_type_t<Collectors>>(Collectors::All);
   mcs.reserve(numberOfBuiltinCollectors + pluginPaths.size());
 
-  if (collectorBits.getBits() == 0 || collectorBits.isSet(Collectors::None)) {
+  if (collectorBits.empty() || llvm::is_contained(collectorBits,Collectors::None)) {
     metacg::MCGLogger::logInfo("No collector-suite specified, disabling all collectors");
   } else {
-    if (collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::All)) {
       metacg::MCGLogger::logInfo("Enabling all built in collectors");
     }
     // Builtin Metadata Collection
-    if (collectorBits.isSet(Collectors::CodeStatistics) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::CodeStatistics) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new CodeStatisticsCollector());
     }
 
-    if (collectorBits.isSet(Collectors::FileInfo) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::FileInfo) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new FileInfoCollector());
     }
 
-    if (collectorBits.isSet(Collectors::GlobalLoopDepth) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::GlobalLoopDepth) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new GlobalLoopDepthCollector());
     }
 
-    if (collectorBits.isSet(Collectors::LoopDepth) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::LoopDepth) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new LoopDepthCollector());
     }
 
-    if (collectorBits.isSet(Collectors::MallocVariable) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::MallocVariable) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new MallocVariableCollector());
     }
 
-    if (collectorBits.isSet(Collectors::NumConditionalBranches) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::NumConditionalBranches) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new NumConditionalBranchCollector());
     }
 
-    if (collectorBits.isSet(Collectors::NumOperations) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::NumOperations) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new NumOperationsCollector());
     }
 
-    if (collectorBits.isSet(Collectors::NumStatements) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::NumStatements) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new NumberOfStatementsCollector());
     }
 
-    if (collectorBits.isSet(Collectors::OverrideMD) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::OverrideMD) || llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new OverrideCollector());
     }
 
-    if (collectorBits.isSet(Collectors::UniqueTypes) || collectorBits.isSet(Collectors::All)) {
+    if (llvm::is_contained(collectorBits,Collectors::UniqueTypes) ||llvm::is_contained(collectorBits,Collectors::All)) {
       mcs.push_back(new UniqueTypeCollector());
     }
   }

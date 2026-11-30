@@ -15,12 +15,15 @@
 #endif
 
 namespace cage {
-
+#if LLVM_VERSION_MAJOR >= 24
+struct CaGe : llvm::RequiredPassInfoMixin<CaGe> {
+#else
 struct CaGe : llvm::PassInfoMixin<CaGe> {
+#endif
+
   llvm::PreservedAnalyses run(llvm::Module& M, llvm::ModuleAnalysisManager& MA);
 
   static llvm::StringRef name() { return "CaGe"; }
 };
-}  // namespace cage
-
+} // namespace cage
 #endif  // METACG_CAGE_PLUGIN_H

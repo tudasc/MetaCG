@@ -11,6 +11,7 @@ function(add_mcgconfig target)
   add_config_include(${target})
   add_cxxopts(${target})
   target_compile_definitions(${target} PRIVATE INSTALL_PREFIX="${CMAKE_INSTALL_PREFIX}" ${ARG_DEFINITIONS})
+  target_compile_definitions(${target} PRIVATE LLVM_VERSION_MAJOR=${LLVM_VERSION_MAJOR})
 endfunction()
 
 # Build two versions of metacg-config: one to use inside the build tree (e.g. for tests) and one for the install tree,

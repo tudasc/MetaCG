@@ -77,13 +77,6 @@ int main(int argc, char** argv) {
   }
 
 #ifdef HAVE_CAGE
-  std::stringstream passOptsStream;
-  if (result.count("cage-pass-option")) {
-    const auto& passOpts = result["cage-pass-option"].as<std::vector<std::string>>();
-    for (auto& opt : passOpts) { passOptsStream << " -Wl,-mllvm=" << opt << " ";
-    }
-  }
-  std::string processedPassOpts = passOptsStream.str();
 
   if (result.contains("cage-cflags")) {
     std::cout << " -flto -fstandalone-debug";
@@ -104,9 +97,18 @@ int main(int argc, char** argv) {
   }
 
   if (result.contains("cage-ldflags")) {
-    std::cout << " -flto -fuse-ld=lld -Wl,-mllvm=-load=" << CAGE_PLUGIN << " -Wl,--load-pass-plugin=" << CAGE_PLUGIN
-              << processedPassOpts << " ";
-  }
+#if LLVM_VERSION_MAJOR >= 24
+    std::cout << " -flto -fuse-ld=lld -Wl,--load-pass-plugin=" << CAGE_PLUGIN<< " ";
+    for (const auto& opt : result["cage-pass-option"].as<std::vector<std::string>>()) {
+      std::cout<< "-Wl,--pass-plugin-arg=CaGe," << opt <<" " ;
+    }
+#else
+    std::cout << " -flto -fuse-ld=lld -Wl,-mllvm=-load=" << CAGE_PLUGIN << " -Wl,--load-pass-plugin=" << CAGE_PLUGIN << " ";
+    for (auto& opt : passOpts) {
+       std::cout<< " -Wl,-mllvm=" << opt << " ";
+    }
+#endif
+}
 #endif
 
   return EXIT_SUCCESS;
