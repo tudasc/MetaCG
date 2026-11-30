@@ -2,6 +2,15 @@
 #include <algorithm>
 #include <llvm/Support/CommandLine.h>
 
+bool startswith_shim(const llvm::StringRef& prefix, const  llvm::StringRef& str) {
+#if LLVM_VERSION_MAJOR >=18
+  return prefix.starts_with(str) ;
+#else
+  return prefix.startswith(str);
+#endif
+}
+
+
 llvm::SmallVector<llvm::StringRef, 8> getOptionValues(llvm::cl::Option& option) {
   llvm::SmallVector<llvm::StringRef, 8> values;
 
@@ -18,12 +27,12 @@ void metacg::completion::completeLLVMOptions(std::string_view partial, llvm::cl:
   llvm::StringRef prefix(partial.data(), partial.size());
   llvm::cl::HideUnrelatedOptions(category);
 
-  if (!prefix.starts_with("-")) {
+  if (startswith_shim(prefix,"-")) {
     return;
   }
-  const bool singleDash = prefix.starts_with("-") && !prefix.starts_with("--");
-  const bool doubleDash = prefix.starts_with("--");
-  const bool shortOption = prefix.starts_with("-") && !doubleDash && prefix.size() > 1;
+  const bool singleDash = startswith_shim(prefix,"-") && !startswith_shim(prefix,"--");
+  const bool doubleDash = startswith_shim(prefix,"--");
+  const bool shortOption = startswith_shim(prefix,"-") && !doubleDash && prefix.size() > 1;
 
   prefix = prefix.ltrim("-");
 
@@ -50,7 +59,7 @@ void metacg::completion::completeLLVMOptions(std::string_view partial, llvm::cl:
 
     for (const auto& value : getOptionValues(*option)) {
       const auto optionPrefix = optionName.size() == 1 ? "-" : "--";
-      if (value.starts_with(valuePrefix)) {
+      if (startswith_shim(value,valuePrefix)) {
         llvm::outs() << optionPrefix << optionName << "=" << value << "\n";
       }
     }
@@ -78,7 +87,7 @@ void metacg::completion::completeLLVMOptions(std::string_view partial, llvm::cl:
     const auto optionPrefix = optionName.size() == 1 ? "-" : "--";
 
     // Match the typed prefix
-    if (optionName.starts_with(prefix)) {
+    if (startswith_shim(optionName,prefix)) {
       llvm::outs() << optionPrefix << optionName;
 
       if (!getOptionValues(*option).empty()) {
