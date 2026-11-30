@@ -144,7 +144,7 @@ static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
 llvm::PassPluginLibraryInfo getCGPatchInstPluginInfo() {
 #if LLVM_VERSION_MAJOR >= 24
   return {
-    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks,nullptr,parseArguments
+    LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks,nullptr,parseArguments
   };
 #else
   return {LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks };
