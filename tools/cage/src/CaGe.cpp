@@ -128,7 +128,7 @@ llvm::PassPluginLibraryInfo getPluginInfo() {
   };
 #else
   return {
-    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks,nullptr
+    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks
   };
 #endif
 

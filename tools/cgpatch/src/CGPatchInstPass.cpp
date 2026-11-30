@@ -107,7 +107,12 @@ void insertMetaCGCall(Instruction& ins, Function& f, Value* calledOperand, Funct
   Builder.CreateCall(runtimeFunction, {strArg, calledOperand});
 }
 
+
+#if LLVM_VERSION_MAJOR >= 24
+struct CGPatchInst : RequiredPassInfoMixin<CGPatchInst> {
+#else
 struct CGPatchInst : PassInfoMixin<CGPatchInst> {
+#endif
   PreservedAnalyses run(Module& M, ModuleAnalysisManager&) {
     instrumentIndirectCalls(M);
     return PreservedAnalyses::all();
@@ -117,12 +122,33 @@ struct CGPatchInst : PassInfoMixin<CGPatchInst> {
 };
 }  // namespace
 
+auto passBuilderCallbacks=[](PassBuilder& PB) {
+  PB.registerPipelineStartEPCallback(
+      [](ModulePassManager& MPM, OptimizationLevel l) { MPM.addPass(CGPatchInst()); });
+};
+
+#if LLVM_VERSION_MAJOR >=24
+static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
+  llvm::SmallVector<const char *, 0> Argv = {"Bye"};
+  append_range(Argv, Args);
+  std::string Msg;
+  llvm::raw_string_ostream OS(Msg);
+  if (!llvm::cl::ParseCommandLineOptions(Argv.size(), Argv.data(), "", &OS))
+    return llvm::createStringError(llvm::StringRef(Msg).trim());
+  return llvm::Error::success();
+}
+#endif
+
 // Registration of the new pass
+
 llvm::PassPluginLibraryInfo getCGPatchInstPluginInfo() {
-  return {LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, [](PassBuilder& PB) {
-            PB.registerPipelineStartEPCallback(
-                [](ModulePassManager& MPM, OptimizationLevel l) { MPM.addPass(CGPatchInst()); });
-          }};
+#if LLVM_VERSION_MAJOR >= 24
+  return {
+    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks,nullptr,parseArguments
+  };
+#else
+  return {LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks };
+#endif
 }
 
 extern "C" LLVM_ATTRIBUTE_WEAK::llvm::PassPluginLibraryInfo llvmGetPassPluginInfo() {

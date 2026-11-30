@@ -32,6 +32,7 @@ static opt<std::string> cgout("cg-file", desc("Output file for the generated cal
 
 static list<std::string> pluginPaths("plugin-paths", desc("option list"), cat(cageOpts), CommaSeparated);
 
+#if LLVM_VERSION_MAJOR >=24
 static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
   llvm::SmallVector<const char *, 0> Argv = {"Bye"};
   append_range(Argv, Args);
@@ -41,6 +42,6 @@ static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
     return llvm::createStringError(llvm::StringRef(Msg).trim());
   return llvm::Error::success();
 }
-
+#endif
 
 #endif  // METACG_COMMANDLINEOPTS_H
