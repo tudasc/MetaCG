@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
     }
 #else
     std::cout << " -flto -fuse-ld=lld -Wl,-mllvm=-load=" << CAGE_PLUGIN << " -Wl,--load-pass-plugin=" << CAGE_PLUGIN << " ";
-    for (auto& opt : passOpts) {
+    for (const auto& opt : result["cage-pass-option"].as<std::vector<std::string>>()) {
        std::cout<< " -Wl,-mllvm=" << opt << " ";
     }
 #endif
