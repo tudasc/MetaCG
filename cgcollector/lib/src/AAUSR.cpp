@@ -11,7 +11,7 @@
 
 #include "clang/AST/ASTContext.h"
 #include "clang/Basic/SourceManager.h"
-#if LLVM_VERSION_MAJOR >=24
+#if LLVM_VERSION_MAJOR >= 24
 #include "clang/UnifiedSymbolResolution/USRGeneration.h"
 #else
 #include "clang/Index/USRGeneration.h"

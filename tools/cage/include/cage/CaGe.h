@@ -25,5 +25,5 @@ struct CaGe : llvm::PassInfoMixin<CaGe> {
 
   static llvm::StringRef name() { return "CaGe"; }
 };
-} // namespace cage
+}  // namespace cage
 #endif  // METACG_CAGE_PLUGIN_H

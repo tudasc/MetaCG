@@ -107,7 +107,6 @@ void insertMetaCGCall(Instruction& ins, Function& f, Value* calledOperand, Funct
   Builder.CreateCall(runtimeFunction, {strArg, calledOperand});
 }
 
-
 #if LLVM_VERSION_MAJOR >= 24
 struct CGPatchInst : RequiredPassInfoMixin<CGPatchInst> {
 #else
@@ -122,14 +121,13 @@ struct CGPatchInst : PassInfoMixin<CGPatchInst> {
 };
 }  // namespace
 
-auto passBuilderCallbacks=[](PassBuilder& PB) {
-  PB.registerPipelineStartEPCallback(
-      [](ModulePassManager& MPM, OptimizationLevel l) { MPM.addPass(CGPatchInst()); });
+auto passBuilderCallbacks = [](PassBuilder& PB) {
+  PB.registerPipelineStartEPCallback([](ModulePassManager& MPM, OptimizationLevel l) { MPM.addPass(CGPatchInst()); });
 };
 
-#if LLVM_VERSION_MAJOR >=24
-static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
-  llvm::SmallVector<const char *, 0> Argv = {"Bye"};
+#if LLVM_VERSION_MAJOR >= 24
+static llvm::Error parseArguments(llvm::ArrayRef<const char*> Args) {
+  llvm::SmallVector<const char*, 0> Argv = {"Bye"};
   append_range(Argv, Args);
   std::string Msg;
   llvm::raw_string_ostream OS(Msg);
@@ -143,11 +141,9 @@ static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
 
 llvm::PassPluginLibraryInfo getCGPatchInstPluginInfo() {
 #if LLVM_VERSION_MAJOR >= 24
-  return {
-    LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks,nullptr,parseArguments
-  };
+  return {LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks, nullptr, parseArguments};
 #else
-  return {LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks };
+  return {LLVM_PLUGIN_API_VERSION, "cgpatch-inst", LLVM_VERSION_STRING, passBuilderCallbacks};
 #endif
 }
 

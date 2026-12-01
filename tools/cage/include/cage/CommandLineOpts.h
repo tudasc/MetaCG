@@ -21,20 +21,19 @@ static opt<cage::PTAType> pta(
 
 enum class OutputTypes { File, Embed };
 
-
-static list<OutputTypes> outputTypeBits(
-    desc("Where to output the graph"),
-    values(clEnumValN(OutputTypes::File, "file", " Output into separate file"),
-           clEnumValN(OutputTypes::Embed, "embed",
-                      "Embed the graph into the metacg section of the binary")),        cat(cageOpts));
+static list<OutputTypes> outputTypeBits(desc("Where to output the graph"),
+                                        values(clEnumValN(OutputTypes::File, "file", " Output into separate file"),
+                                               clEnumValN(OutputTypes::Embed, "embed",
+                                                          "Embed the graph into the metacg section of the binary")),
+                                        cat(cageOpts));
 
 static opt<std::string> cgout("cg-file", desc("Output file for the generated call graph"), cat(cageOpts), init(""));
 
 static list<std::string> pluginPaths("plugin-paths", desc("option list"), cat(cageOpts), CommaSeparated);
 
-#if LLVM_VERSION_MAJOR >=24
-static llvm::Error parseArguments(llvm::ArrayRef<const char *> Args) {
-  llvm::SmallVector<const char *, 0> Argv = {"Bye"};
+#if LLVM_VERSION_MAJOR >= 24
+static llvm::Error parseArguments(llvm::ArrayRef<const char*> Args) {
+  llvm::SmallVector<const char*, 0> Argv = {"Bye"};
   append_range(Argv, Args);
   std::string Msg;
   llvm::raw_string_ostream OS(Msg);

@@ -14,8 +14,6 @@
 
 using namespace llvm;
 
-
-
 namespace cage {
 
 Plugin* loadPlugin(const std::string& pluginPath) {
@@ -49,8 +47,7 @@ PreservedAnalyses CaGe::run(Module& M, ModuleAnalysisManager& MA) {
   // (2) Option for file output is set, or
   // (3) No alternative output option is specified.
 
-
-  bool writeToFile = !cgout.empty() || is_contained(outputTypeBits,OutputTypes::File) || outputTypeBits.empty();
+  bool writeToFile = !cgout.empty() || outputTypeBits.empty() || is_contained(outputTypeBits, OutputTypes::File);
 
   // To determine output file, first check explicit option
   std::string outfile = cgout.getValue();
@@ -88,7 +85,7 @@ PreservedAnalyses CaGe::run(Module& M, ModuleAnalysisManager& MA) {
 }  // namespace cage
 
 auto passBuilderCallbacks = [](PassBuilder& PB) {
-  // allow registration via optlevel (non-lto)
+// allow registration via optlevel (non-lto)
 #if LLVM_VERSION_MAJOR >= 20
   PB.registerOptimizerLastEPCallback([PB](ModulePassManager& PM, OptimizationLevel, ThinOrFullLTOPhase) {
 #else
@@ -119,20 +116,12 @@ auto passBuilderCallbacks = [](PassBuilder& PB) {
       });
 };
 
-
 llvm::PassPluginLibraryInfo getPluginInfo() {
-
 #if LLVM_VERSION_MAJOR >= 24
-  return {
-    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks,nullptr,parseArguments
-  };
+  return {LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks, nullptr, parseArguments};
 #else
-  return {
-    LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks
-  };
+  return {LLVM_PLUGIN_API_VERSION, "CaGe", "0.2", passBuilderCallbacks};
 #endif
-
 }
 
 extern "C" LLVM_ATTRIBUTE_WEAK ::llvm::PassPluginLibraryInfo llvmGetPassPluginInfo() { return getPluginInfo(); }
-
