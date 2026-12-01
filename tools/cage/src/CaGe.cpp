@@ -41,7 +41,6 @@ PreservedAnalyses CaGe::run(Module& M, ModuleAnalysisManager& MA) {
   if (cageVerbose) {
     outs() << "Running CaGe in verbose mode\n";
   }
-
   // Write to file if:
   // (1) Output file name is explicitly given
   // (2) Option for file output is set, or

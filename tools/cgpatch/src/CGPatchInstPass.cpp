@@ -127,7 +127,7 @@ auto passBuilderCallbacks = [](PassBuilder& PB) {
 
 #if LLVM_VERSION_MAJOR >= 24
 static llvm::Error parseArguments(llvm::ArrayRef<const char*> Args) {
-  llvm::SmallVector<const char*, 0> Argv = {"Bye"};
+  llvm::SmallVector<const char*, 0> Argv = {"CGPatch"};
   append_range(Argv, Args);
   std::string Msg;
   llvm::raw_string_ostream OS(Msg);
