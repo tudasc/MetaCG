@@ -71,7 +71,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        llvm: [18, 20, 22, 24]
+        llvm: [18, 20, 22]
     steps:
       - name: checkout code
         uses: actions/checkout@v6
