@@ -49,6 +49,8 @@ namespace std {
 template <>
 struct hash<FunctionSignature> {
   size_t operator()(const FunctionSignature& fs) const {
+    // A hash combiner inspired by boost
+    // based on the golden ration (0x9e3779b9...) to spread out evenly across hash space
     const auto combine = [](size_t seed, const std::string& s) {
       return seed ^ (std::hash<std::string>()(s) + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2));
     };
