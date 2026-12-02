@@ -251,7 +251,7 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
 
     // if called from a object with %. (base % component)
   } else if (const ProcComponentRef* procCompRef = std::get_if<ProcComponentRef>(&p.u)) {
-#if LLVM_VERSION_MAJOR >= 24
+#if LLVM_VERSION_MAJOR >= 23
     const Symbol* symbolComp = std::get<1>(procCompRef->v.thing.t).symbol;
 #else
     const Symbol* symbolComp = procCompRef->v.thing.component.symbol;
