@@ -261,13 +261,13 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
 
     edgeM->addEdge(currentProcedureSymbol, symbolComp);
 #if LLVM_VERSION_MAJOR >= 23
-    const Name baseName = std::get<Name>(std::get<0>(procCompRef->v.thing.t).u);
+    const Name* baseNameptr = std::get_if<Name>(&std::get<0>(procCompRef->v.thing.t).u);
 #else
     const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.base.u);
+#endif
     if (!baseNameptr)
       return;
     const Name baseName = *baseNameptr;
-#endif
     if (!baseName.symbol)
       return;
     const Symbol* symbolBase = baseName.symbol;
