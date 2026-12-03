@@ -252,7 +252,7 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
     // if called from a object with %. (base % component)
   } else if (const ProcComponentRef* procCompRef = std::get_if<ProcComponentRef>(&p.u)) {
 #if LLVM_VERSION_MAJOR >= 23
-    const Symbol* symbolComp = std::get<1>(procCompRef->v.thing.t).symbol;
+    const Symbol* symbolComp = procCompRef->v.thing.Component().symbol;
 #else
     const Symbol* symbolComp = procCompRef->v.thing.component.symbol;
 #endif
@@ -261,7 +261,7 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
 
     edgeM->addEdge(currentProcedureSymbol, symbolComp);
 #if LLVM_VERSION_MAJOR >= 23
-    const Name* baseNameptr = std::get_if<Name>(&std::get<0>(procCompRef->v.thing.t).u);
+    const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.Base().u);
 #else
     const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.base.u);
 #endif

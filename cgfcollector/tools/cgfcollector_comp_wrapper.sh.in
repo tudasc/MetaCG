@@ -106,7 +106,7 @@ for arg in "${all_args[@]}"; do
     -o)
         # With `-fsyntax-only` the driver drops `-o`, but the plugin derives the
         # name of the generated call graph from it, so forward it to fc1 directly.
-        options+=("-Xflang" "$arg" -"Xflang")
+        options+=("-Xflang " "$arg" " -Xflang ")
         take_next_arg=true
         ;;
     -module-dir | -I | -J | -D)
