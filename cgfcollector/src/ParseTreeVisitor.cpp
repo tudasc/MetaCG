@@ -260,7 +260,7 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
       return;
 
     edgeM->addEdge(currentProcedureSymbol, symbolComp);
-#if LLVM_VERSION_MAJOR >= 24
+#if LLVM_VERSION_MAJOR >= 23
     const Name baseName = std::get<Name>(std::get<0>(procCompRef->v.thing.t).u);
 #else
     const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.base.u);
@@ -498,7 +498,7 @@ void ParseTreeVisitor::Post(const TypeBoundProcedureStmt& s) {
   // basically normal type-bound procedure statement
   if (const TypeBoundProcedureStmt::WithoutInterface* withoutInterface =
           std::get_if<TypeBoundProcedureStmt::WithoutInterface>(&s.u)) {
-#if LLVM_VERSION_MAJOR >= 24
+#if LLVM_VERSION_MAJOR >= 23
     const auto& declarations = std::get<1>(withoutInterface->t);
 #else
     const auto& declarations = withoutInterface->declarations;
@@ -526,7 +526,7 @@ void ParseTreeVisitor::Post(const TypeBoundProcedureStmt& s) {
     // struct.
   } else if (const TypeBoundProcedureStmt::WithInterface* withInterface =
                  std::get_if<TypeBoundProcedureStmt::WithInterface>(&s.u)) {
-#if LLVM_VERSION_MAJOR >= 24
+#if LLVM_VERSION_MAJOR >= 23
     const auto& bindingNames = std::get<2>(withInterface->t);
 #else
     const auto& bindingNames = withInterface->bindingNames;

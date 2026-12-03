@@ -4,7 +4,7 @@
 #include "AAUSR.h"
 #include "helper/common.h"
 
-#if LLVM_VERSION_MAJOR >= 24
+#if LLVM_VERSION_MAJOR >= 23
 #include <clang/UnifiedSymbolResolution/USRGeneration.h>
 #else
 #include <clang/Index/USRGeneration.h>
