@@ -29,11 +29,9 @@ contains
         do i = 1, n
             write (*, *) '*'
         end do
-
-    contains
-        subroutine subsub(d)
-            integer, intent(in) :: d
-        end subroutine subsub
-
     end subroutine print_stars
+
+    subroutine subsub(d)
+        integer, intent(in) :: d
+    end subroutine subsub
 end program main
