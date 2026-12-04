@@ -94,7 +94,7 @@ for arg in "${all_args[@]}"; do
 
     # value of a preceding option that takes a separate argument (e.g. `-o file`, `-J dir`)
     if $take_next_arg; then
-        options+="$arg"
+        options+=("$arg")
         take_next_arg=false
         continue
     fi
@@ -106,7 +106,7 @@ for arg in "${all_args[@]}"; do
     -o)
         # With `-fsyntax-only` the driver drops `-o`, but the plugin derives the
         # name of the generated call graph from it, so forward it to fc1 directly.
-        options+=("-Xflang " "$arg" " -Xflang ")
+        options+=("-Xflang" "$arg" "-Xflang")
         take_next_arg=true
         ;;
     -module-dir | -I | -J | -D)
