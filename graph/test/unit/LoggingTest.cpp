@@ -386,3 +386,36 @@ TEST_F(LoggingTest, CriticalErrorUnique) {
   removeDate(output);
   ASSERT_EQ(output, "[errconsole] [critical] Test String 1, 2.3 \n");
 }
+
+TEST_F(LoggingTest, EnableErrorsLocalScope) {
+  auto console = metacg::MCGLogger::instance().getConsole();
+  auto errConsole = metacg::MCGLogger::instance().getErrConsole();
+  const auto prevConsoleLevel = console->level();
+  const auto prevErrConsoleLevel = errConsole->level();
+
+  // getLogger() disables all output
+  metacg::loggerutil::getLogger();
+  testing::internal::CaptureStderr();
+  metacg::MCGLogger::logError("Before scope");
+  ASSERT_EQ(testing::internal::GetCapturedStderr(), "");
+
+  {
+    LOGGERUTIL_ENABLE_ERRORS_LOCAL
+    testing::internal::CaptureStderr();
+    metacg::MCGLogger::logError("Inside scope");
+    // Only errors are enabled, warnings stay disabled
+    metacg::MCGLogger::instance().warn<metacg::MCGLogger::LogType::DEFAULT, metacg::MCGLogger::Output::ErrConsole>(
+        "Warning inside scope");
+    std::string output = testing::internal::GetCapturedStderr();
+    removeDate(output);
+    ASSERT_EQ(output, "[errconsole] [error] Inside scope\n");
+  }
+
+  // Leaving the scope disables error output again
+  testing::internal::CaptureStderr();
+  metacg::MCGLogger::logError("After scope");
+  ASSERT_EQ(testing::internal::GetCapturedStderr(), "");
+
+  console->set_level(prevConsoleLevel);
+  errConsole->set_level(prevErrConsoleLevel);
+}
