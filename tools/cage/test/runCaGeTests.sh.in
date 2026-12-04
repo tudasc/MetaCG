@@ -69,7 +69,7 @@ function runTestCase {
     failed=0
     tfile_out="$run_dir/$testTU.o"
     rm -f "$tfile_out"
-    clang++ -c -g `$mcgconfig --cage-cxxflags $extra_flags` "${plugin_flags[@]}" ${addFlags} -fno-exceptions "$testCasePath/$testTU" -o  "$tfile_out" >> log/testrun.log 4>&1 || failed=1
+    clang++ -c -g `$mcgconfig --cage-cxxflags $extra_flags` "${plugin_flags[@]}" ${addFlags} -fno-exceptions "$testCasePath/$testTU" -o  "$tfile_out" >> log/testrun.log 2>&1 || failed=1
     if [[ $failed -ne 0 ]] || [[ $verbose -eq 1 ]]; then
       echo "Compile command: clang++ -c -g `$mcgconfig --cage-cxxflags $extra_flags` "${plugin_flags[@]}" ${addFlags} -fno-exceptions $testCasePath/$testTU -o $tfile_out"
     fi

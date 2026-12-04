@@ -98,15 +98,16 @@ int main(int argc, char** argv) {
 
   if (result.contains("cage-ldflags")) {
 #if LLVM_VERSION_MAJOR >= 24
-    std::cout << " -flto -fuse-ld=lld -Wl,--load-pass-plugin=" << CAGE_PLUGIN << " ";
+    std::cout << " -flto -fuse-ld=lld -Wl,--load-pass-plugin=" << CAGE_PLUGIN<< " ";
+    if (result.contains("cage-pass-option"))
     for (const auto& opt : result["cage-pass-option"].as<std::vector<std::string>>()) {
-      std::cout << "-Wl,--pass-plugin-arg=CaGe," << opt << " ";
+      std::cout << "-Xlinker --pass-plugin-arg=CaGe," << opt << " ";
     }
 #else
-    std::cout << " -flto -fuse-ld=lld -Wl,-mllvm=-load=" << CAGE_PLUGIN << " -Wl,--load-pass-plugin=" << CAGE_PLUGIN
-              << " ";
-    for (const auto& opt : result["cage-pass-option"].as<std::vector<std::string>>()) {
-      std::cout << " -Wl,-mllvm=" << opt << " ";
+    std::cout << " -flto -fuse-ld=lld -Wl,-mllvm=-load=" << CAGE_PLUGIN << " -Wl,--load-pass-plugin=" << CAGE_PLUGIN << " ";
+    if (result.contains("cage-pass-option"))
+    for (auto& opt : result["cage-pass-option"].as<std::vector<std::string>>()) {
+       std::cout<< " -Wl,-mllvm=" << opt << " ";
     }
 #endif
   }
