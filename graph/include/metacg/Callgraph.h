@@ -213,6 +213,7 @@ class Callgraph : public MetadataMixin {
    * Like `getFirstNode` but fails if there is not exactly one node with this name.
    * @param name
    * @return The node matching the given name.
+   * @throws std::out_of_range if no node with this name exists.
    */
   CgNode& getSingleNode(const std::string& name) const;
 
