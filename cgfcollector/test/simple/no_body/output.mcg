@@ -32,7 +32,7 @@
             },
             "4": {
                 "callees": {},
-                "functionName": "_QFFprint_starsPsubsub",
+                "functionName": "_QFPsubsub",
                 "hasBody": true,
                 "meta": {},
                 "origin": "main.f90"
@@ -41,9 +41,9 @@
     },
     "_MetaCG": {
         "generator": {
-            "name": "MetaCG",
-            "sha": "96b749864d4e9ffe279252205b6ef755a6a86056",
-            "version": "0.9"
+            "name": "CGFCollector",
+            "sha": "af61648ddbdf16339f42f0fe331cfca7010853ec",
+            "version": "1.0"
         },
         "version": "4.0"
     }
