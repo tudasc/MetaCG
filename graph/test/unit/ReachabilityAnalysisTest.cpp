@@ -187,4 +187,33 @@ TEST_F(ReachabilityAnalysisTest, ReachableBetweenNodesWithCycle) {
   ASSERT_TRUE(ra.existsPathBetween(cg->getFirstNode(RC2), cg->getFirstNode(LC2)));
   ASSERT_FALSE(ra.existsPathBetween(cg->getFirstNode(RC2), cg->getFirstNode(RC3)));
 }
+
+TEST_F(ReachabilityAnalysisTest, ReachableFromMainTransitive) {
+  auto cg = getGraph();
+  ASSERT_TRUE(cg != nullptr);
+  fillGraph(cg);
+  // Chain with a cycle: main -> lc1 -> lc2 -> lc3 -> lc1
+  ASSERT_TRUE(cg->addEdge(mainS, LC1));
+  ASSERT_TRUE(cg->addEdge(LC1, LC2));
+  ASSERT_TRUE(cg->addEdge(LC2, LC3));
+  ASSERT_TRUE(cg->addEdge(LC3, LC1));
+  // Diamond: main -> rc1 -> rc3, main -> rc2 -> rc3
+  ASSERT_TRUE(cg->addEdge(mainS, RC1));
+  ASSERT_TRUE(cg->addEdge(mainS, RC2));
+  ASSERT_TRUE(cg->addEdge(RC1, RC3));
+  ASSERT_TRUE(cg->addEdge(RC2, RC3));
+  // lc4 has a caller, but no path from main: rc4 -> lc4
+  ASSERT_TRUE(cg->addEdge(RC4, LC4));
+
+  ReachabilityAnalysis ra(cg);
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(mainS)));
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(LC1)));
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(LC2)));
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(LC3)));
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(RC1)));
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(RC2)));
+  ASSERT_TRUE(ra.isReachableFromMain(cg->getFirstNode(RC3)));
+  ASSERT_FALSE(ra.isReachableFromMain(cg->getFirstNode(RC4)));
+  ASSERT_FALSE(ra.isReachableFromMain(cg->getFirstNode(LC4)));
+}
 }  // namespace

@@ -237,4 +237,74 @@ TEST(Callgraph, edgeMetaData) {
   EXPECT_TRUE(edgeMDContainer.count(metacg::OverrideMD::key) == 1);
   EXPECT_TRUE(edgeMDContainer.count(metacg::MetaData::key) == 0);
 }
+
+// Ported from the removed PGIS test suite (pgis/test/unit/CallgraphTest.cpp)
+TEST(Callgraph, OnlyMainCG) {
+  metacg::Callgraph c;
+  ASSERT_TRUE(c.isEmpty());
+  ASSERT_EQ(nullptr, c.getMain());
+  auto n = &c.insert("main");
+  ASSERT_FALSE(c.isEmpty());
+  ASSERT_EQ(n->getId(), c.getMain()->getId());
+  ASSERT_EQ(n->getId(), c.getSingleNode("main").getId());
+  ASSERT_EQ(n->getId(), (*(c.getNodes().begin())).get()->getId());
+  ASSERT_EQ(true, c.hasNode("main"));
+  ASSERT_EQ(1, c.size());
+}
+
+// Ported from the removed PGIS test suite (pgis/test/unit/CallgraphTest.cpp)
+TEST(Callgraph, ClearEmptiesGraph) {
+  metacg::Callgraph c;
+  ASSERT_TRUE(c.isEmpty());
+  c.insert("main");
+  ASSERT_FALSE(c.isEmpty());
+  ASSERT_TRUE(c.hasNode("main"));
+  c.clear();
+  ASSERT_TRUE(c.isEmpty());
+  ASSERT_EQ(nullptr, c.getMain());
+}
+
+TEST(Callgraph, clearResetsAllState) {
+  metacg::Callgraph cg;
+  auto& mainNode = cg.insert("main");
+  auto& child = cg.insert("child");
+  cg.insert("child");
+  cg.addEdge(mainNode, child);
+  // Populate the cached main node, so clear() has to reset it
+  ASSERT_NE(cg.getMain(), nullptr);
+  ASSERT_TRUE(cg.hasDuplicateNames());
+
+  cg.clear();
+
+  EXPECT_EQ(cg.size(), 0);
+  EXPECT_EQ(cg.getMain(), nullptr);
+  EXPECT_FALSE(cg.hasNode("main"));
+  EXPECT_FALSE(cg.hasNode("child"));
+  EXPECT_FALSE(cg.hasDuplicateNames());
+  EXPECT_TRUE(cg.getEdges().empty());
+
+  // The graph is usable again, node IDs start from zero
+  auto& newNode = cg.insert("child");
+  EXPECT_EQ(newNode.getId(), 0);
+  EXPECT_FALSE(cg.hasDuplicateNames());
+  EXPECT_TRUE(cg.getCallees(newNode).empty());
+  EXPECT_TRUE(cg.getCallers(newNode).empty());
+}
+
+TEST(Callgraph, getNodesInInsertionOrder) {
+  metacg::Callgraph cg;
+  auto& n0 = cg.insert("first");
+  auto& n1 = cg.insert("second");
+  auto& n2 = cg.insert("third");
+
+  const auto& nodes = cg.getNodes();
+  ASSERT_EQ(nodes.size(), 3);
+  EXPECT_EQ(nodes[0].get(), &n0);
+  EXPECT_EQ(nodes[1].get(), &n1);
+  EXPECT_EQ(nodes[2].get(), &n2);
+  // The index in the container is the node ID
+  for (size_t i = 0; i < nodes.size(); ++i) {
+    EXPECT_EQ(nodes[i]->getId(), i);
+  }
+}
 }  // namespace
