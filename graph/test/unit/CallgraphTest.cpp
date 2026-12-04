@@ -307,4 +307,26 @@ TEST(Callgraph, getNodesInInsertionOrder) {
     EXPECT_EQ(nodes[i]->getId(), i);
   }
 }
+
+TEST(Callgraph, getNodeOutOfRange) {
+  metacg::Callgraph cg;
+  // Empty graph: ID 0 equals size() and must not be accessed
+  EXPECT_EQ(cg.getNode(0), nullptr);
+
+  auto& n0 = cg.insert("foo");
+  auto& n1 = cg.insert("bar");
+  EXPECT_EQ(cg.getNode(0), &n0);
+  EXPECT_EQ(cg.getNode(1), &n1);
+  EXPECT_EQ(cg.getNode(2), nullptr);
+  EXPECT_EQ(cg.getNode(100), nullptr);
+}
+
+TEST(Callgraph, getSingleNodeUnknownName) {
+  metacg::Callgraph cg;
+  EXPECT_THROW(cg.getSingleNode("foo"), std::out_of_range);
+
+  auto& node = cg.insert("foo");
+  EXPECT_EQ(&cg.getSingleNode("foo"), &node);
+  EXPECT_THROW(cg.getSingleNode("bar"), std::out_of_range);
+}
 }  // namespace
