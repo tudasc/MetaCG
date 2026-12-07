@@ -1,0 +1,172 @@
+/**
+ * File: BuiltinMDTest.cpp
+ * License: Part of the MetaCG project. Licensed under BSD 3 clause license. See LICENSE.txt file at
+ * https://github.com/tudasc/metacg/LICENSE.txt
+ */
+
+#include "metacg/io/IdMapping.h"
+#include "metacg/metadata/CodeStatisticsMD.h"
+#include "metacg/metadata/LoopMD.h"
+#include "metacg/metadata/NumConditionalBranchMD.h"
+#include "metacg/metadata/NumOperationsMD.h"
+#include "nlohmann/json.hpp"
+#include "gtest/gtest.h"
+
+using namespace metacg;
+using json = nlohmann::json;
+
+namespace {
+
+struct NoStrMapping : public metacg::StrToNodeMapping {
+  CgNode* getNodeFromStr(const std::string&) override { return nullptr; }
+};
+
+struct NoNodeMapping : public metacg::NodeToStrMapping {
+  std::string getStrFromNode(NodeId) override { return ""; }
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Tests ported from the removed PGIS test suite (pgis/test/unit/PIRAPGISMetadataTest.cpp).
+// They round-trip default-constructed metadata through toJson and the json constructor.
+// ---------------------------------------------------------------------------------------------------------------------
+
+TEST(BuiltinMDTest, CodeStatisticsMD) {
+  CodeStatisticsMD origMetadata;
+
+  NoNodeMapping nodeMapping;
+  const auto j = origMetadata.toJson(nodeMapping);
+  EXPECT_TRUE(j.contains("numVars"));
+  EXPECT_EQ(j.at("numVars"), origMetadata.numVars);
+
+  NoStrMapping strMapping;
+  CodeStatisticsMD jsonMetadata(j, strMapping);
+  EXPECT_EQ(jsonMetadata.numVars, origMetadata.numVars);
+}
+
+TEST(BuiltinMDTest, NumConditionalBranchMD) {
+  NumConditionalBranchMD origMetadata;
+
+  NoNodeMapping nodeMapping;
+  const auto j = origMetadata.toJson(nodeMapping);
+  EXPECT_EQ(j.at("count").get<int>(), origMetadata.numConditionalBranches);
+
+  NoStrMapping strMapping;
+  NumConditionalBranchMD jsonMetadata(j, strMapping);
+  EXPECT_EQ(jsonMetadata.numConditionalBranches, origMetadata.numConditionalBranches);
+}
+
+TEST(BuiltinMDTest, NumOperationsMD) {
+  NumOperationsMD origMetadata;
+
+  NoNodeMapping nodeMapping;
+  const auto j = origMetadata.toJson(nodeMapping);
+  EXPECT_TRUE(j.contains("numberOfIntOps"));
+  EXPECT_EQ(j.at("numberOfIntOps"), origMetadata.numberOfIntOps);
+  EXPECT_TRUE(j.contains("numberOfFloatOps"));
+  EXPECT_EQ(j.at("numberOfFloatOps"), origMetadata.numberOfFloatOps);
+  EXPECT_TRUE(j.contains("numberOfControlFlowOps"));
+  EXPECT_EQ(j.at("numberOfControlFlowOps"), origMetadata.numberOfControlFlowOps);
+  EXPECT_TRUE(j.contains("numberOfMemoryAccesses"));
+  EXPECT_EQ(j.at("numberOfMemoryAccesses"), origMetadata.numberOfMemoryAccesses);
+
+  NoStrMapping strMapping;
+  NumOperationsMD jsonMetadata(j, strMapping);
+  EXPECT_EQ(jsonMetadata.numberOfIntOps, origMetadata.numberOfIntOps);
+  EXPECT_EQ(jsonMetadata.numberOfFloatOps, origMetadata.numberOfFloatOps);
+  EXPECT_EQ(jsonMetadata.numberOfControlFlowOps, origMetadata.numberOfControlFlowOps);
+  EXPECT_EQ(jsonMetadata.numberOfMemoryAccesses, origMetadata.numberOfMemoryAccesses);
+}
+
+TEST(BuiltinMDTest, LoopDepthMD) {
+  LoopDepthMD origMetadata;
+
+  NoNodeMapping nodeMapping;
+  const auto j = origMetadata.toJson(nodeMapping);
+  EXPECT_EQ(j.at("depth").get<int>(), origMetadata.loopDepth);
+
+  NoStrMapping strMapping;
+  LoopDepthMD jsonMetadata(j, strMapping);
+  EXPECT_EQ(jsonMetadata.loopDepth, origMetadata.loopDepth);
+}
+
+TEST(BuiltinMDTest, GlobalLoopDepthMD) {
+  GlobalLoopDepthMD origMetadata;
+
+  NoNodeMapping nodeMapping;
+  const auto j = origMetadata.toJson(nodeMapping);
+  EXPECT_EQ(j.at("depth").get<int>(), origMetadata.globalLoopDepth);
+
+  NoStrMapping strMapping;
+  GlobalLoopDepthMD jsonMetadata(j, strMapping);
+  EXPECT_EQ(jsonMetadata.globalLoopDepth, origMetadata.globalLoopDepth);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// New tests: read non-default values, in both the current object form and the legacy plain-value form.
+// ---------------------------------------------------------------------------------------------------------------------
+
+TEST(BuiltinMDTest, NumConditionalBranchMDReadsBothForms) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  NumConditionalBranchMD fromObject(json{{"count", 7}}, strMapping);
+  EXPECT_EQ(fromObject.numConditionalBranches, 7);
+  EXPECT_EQ(fromObject.toJson(nodeMapping), (json{{"count", 7}}));
+
+  NumConditionalBranchMD fromLegacy(json(5), strMapping);
+  EXPECT_EQ(fromLegacy.numConditionalBranches, 5);
+  EXPECT_EQ(fromLegacy.toJson(nodeMapping), (json{{"count", 5}}));
+}
+
+TEST(BuiltinMDTest, LoopDepthMDReadsBothForms) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  LoopDepthMD fromObject(json{{"depth", 3}}, strMapping);
+  EXPECT_EQ(fromObject.loopDepth, 3);
+  EXPECT_EQ(fromObject.toJson(nodeMapping), (json{{"depth", 3}}));
+
+  LoopDepthMD fromLegacy(json(2), strMapping);
+  EXPECT_EQ(fromLegacy.loopDepth, 2);
+  EXPECT_EQ(fromLegacy.toJson(nodeMapping), (json{{"depth", 2}}));
+}
+
+TEST(BuiltinMDTest, GlobalLoopDepthMDReadsBothForms) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  GlobalLoopDepthMD fromObject(json{{"depth", 4}}, strMapping);
+  EXPECT_EQ(fromObject.globalLoopDepth, 4);
+  EXPECT_EQ(fromObject.toJson(nodeMapping), (json{{"depth", 4}}));
+
+  GlobalLoopDepthMD fromLegacy(json(6), strMapping);
+  EXPECT_EQ(fromLegacy.globalLoopDepth, 6);
+  EXPECT_EQ(fromLegacy.toJson(nodeMapping), (json{{"depth", 6}}));
+}
+
+TEST(BuiltinMDTest, CodeStatisticsMDReadsValue) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  CodeStatisticsMD md(json{{"numVars", 12}}, strMapping);
+  EXPECT_EQ(md.numVars, 12);
+  EXPECT_EQ(md.toJson(nodeMapping), (json{{"numVars", 12}}));
+}
+
+TEST(BuiltinMDTest, NumOperationsMDReadsValues) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  const json j{{"numberOfIntOps", 1},
+               {"numberOfFloatOps", 2},
+               {"numberOfControlFlowOps", 3},
+               {"numberOfMemoryAccesses", 4}};
+  NumOperationsMD md(j, strMapping);
+  EXPECT_EQ(md.numberOfIntOps, 1);
+  EXPECT_EQ(md.numberOfFloatOps, 2);
+  EXPECT_EQ(md.numberOfControlFlowOps, 3);
+  EXPECT_EQ(md.numberOfMemoryAccesses, 4);
+  EXPECT_EQ(md.toJson(nodeMapping), j);
+}
+
+}  // namespace
