@@ -251,16 +251,26 @@ void ParseTreeVisitor::Post(const ProcedureDesignator& p) {
 
     // if called from a object with %. (base % component)
   } else if (const ProcComponentRef* procCompRef = std::get_if<ProcComponentRef>(&p.u)) {
+#if LLVM_VERSION_MAJOR >= 23
+    const Symbol* symbolComp = procCompRef->v.thing.Component().symbol;
+#else
     const Symbol* symbolComp = procCompRef->v.thing.component.symbol;
+#endif
     if (!symbolComp)
       return;
 
     edgeM->addEdge(currentProcedureSymbol, symbolComp);
-
-    const Name* baseName = std::get_if<Name>(&procCompRef->v.thing.base.u);
-    if (!baseName || !baseName->symbol)
+#if LLVM_VERSION_MAJOR >= 23
+    const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.Base().u);
+#else
+    const Name* baseNameptr = std::get_if<Name>(&procCompRef->v.thing.base.u);
+#endif
+    if (!baseNameptr)
       return;
-    const Symbol* symbolBase = baseName->symbol;
+    const Name baseName = *baseNameptr;
+    if (!baseName.symbol)
+      return;
+    const Symbol* symbolBase = baseName.symbol;
 
     // handle derived types edges
 
@@ -488,7 +498,12 @@ void ParseTreeVisitor::Post(const TypeBoundProcedureStmt& s) {
   // basically normal type-bound procedure statement
   if (const TypeBoundProcedureStmt::WithoutInterface* withoutInterface =
           std::get_if<TypeBoundProcedureStmt::WithoutInterface>(&s.u)) {
-    for (const TypeBoundProcDecl& d : withoutInterface->declarations) {
+#if LLVM_VERSION_MAJOR >= 23
+    const auto& declarations = std::get<1>(withoutInterface->t);
+#else
+    const auto& declarations = withoutInterface->declarations;
+#endif
+    for (const TypeBoundProcDecl& d : declarations) {
       const Name& name = std::get<Name>(d.t);
       if (!name.symbol)
         continue;
@@ -511,7 +526,12 @@ void ParseTreeVisitor::Post(const TypeBoundProcedureStmt& s) {
     // struct.
   } else if (const TypeBoundProcedureStmt::WithInterface* withInterface =
                  std::get_if<TypeBoundProcedureStmt::WithInterface>(&s.u)) {
-    for (const Name& n : withInterface->bindingNames) {
+#if LLVM_VERSION_MAJOR >= 23
+    const auto& bindingNames = std::get<2>(withInterface->t);
+#else
+    const auto& bindingNames = withInterface->bindingNames;
+#endif
+    for (const Name& n : bindingNames) {
       if (!n.symbol)
         continue;
 
