@@ -183,8 +183,7 @@ Version 4
   - `meta`: A special field into which a tool can export its (intermediate) results.
 
 The version 2 specification uses the meta field to export various additional information about the program's functions
-into the MetaCG file, e.g. empirically determined performance models, runtime measurements, or loop nesting depth per
-function.
+into the MetaCG file, e.g. statement counts, loop-nesting depth, or source-code location per function.
 
 ### Differences in file format v4
 Version 4 aims to reduce the file size, by eliminating redundant or superfluous information, and removing the necessity 
