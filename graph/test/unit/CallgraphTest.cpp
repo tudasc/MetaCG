@@ -151,26 +151,26 @@ TEST(Callgraph, singleEdge) {
   cg.insert(n1Name);
 
   // No edge exists by default
-  EXPECT_FALSE(cg.existsEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
+  EXPECT_FALSE(cg.existsEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
 
   // Insert single edge (by Node&)
-  EXPECT_TRUE(cg.addEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
-  EXPECT_TRUE(cg.existsEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
-  EXPECT_FALSE(cg.addEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
+  EXPECT_TRUE(cg.addEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
+  EXPECT_TRUE(cg.existsEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
+  EXPECT_FALSE(cg.addEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
 
   // Remove single edge (by Node&)
-  EXPECT_TRUE(cg.removeEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
-  EXPECT_FALSE(cg.existsEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
-  EXPECT_FALSE(cg.removeEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
+  EXPECT_TRUE(cg.removeEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
+  EXPECT_FALSE(cg.existsEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
+  EXPECT_FALSE(cg.removeEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
 
   // Insert single edge (by name)
   EXPECT_TRUE(cg.addEdge(n1Name, n1Name));
-  EXPECT_TRUE(cg.existsEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
+  EXPECT_TRUE(cg.existsEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
   EXPECT_FALSE(cg.addEdge(n1Name, n1Name));
 
   // Remove single edge (by name)
   EXPECT_TRUE(cg.removeEdge(n1Name, n1Name));
-  EXPECT_FALSE(cg.existsEdge(cg.getSingleNode(n1Name), cg.getSingleNode(n1Name)));
+  EXPECT_FALSE(cg.existsEdge(*cg.getSingleNode(n1Name), *cg.getSingleNode(n1Name)));
   EXPECT_FALSE(cg.removeEdge(n1Name, n1Name));
 }
 
@@ -246,7 +246,7 @@ TEST(Callgraph, OnlyMainCG) {
   auto n = &c.insert("main");
   ASSERT_FALSE(c.isEmpty());
   ASSERT_EQ(n->getId(), c.getMain()->getId());
-  ASSERT_EQ(n->getId(), c.getSingleNode("main").getId());
+  ASSERT_EQ(n->getId(), c.getSingleNode("main")->getId());
   ASSERT_EQ(n->getId(), (*(c.getNodes().begin())).get()->getId());
   ASSERT_EQ(true, c.hasNode("main"));
   ASSERT_EQ(1, c.size());
@@ -321,12 +321,17 @@ TEST(Callgraph, getNodeOutOfRange) {
   EXPECT_EQ(cg.getNode(100), nullptr);
 }
 
-TEST(Callgraph, getSingleNodeUnknownName) {
+TEST(Callgraph, getSingleNode) {
   metacg::Callgraph cg;
-  EXPECT_THROW(cg.getSingleNode("foo"), std::out_of_range);
+  // Unknown name
+  EXPECT_EQ(cg.getSingleNode("foo"), nullptr);
 
   auto& node = cg.insert("foo");
-  EXPECT_EQ(&cg.getSingleNode("foo"), &node);
-  EXPECT_THROW(cg.getSingleNode("bar"), std::out_of_range);
+  EXPECT_EQ(cg.getSingleNode("foo"), &node);
+  EXPECT_EQ(cg.getSingleNode("bar"), nullptr);
+
+  // More than one node with this name
+  cg.insert("foo");
+  EXPECT_EQ(cg.getSingleNode("foo"), nullptr);
 }
 }  // namespace

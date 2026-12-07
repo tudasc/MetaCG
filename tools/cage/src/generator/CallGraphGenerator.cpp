@@ -199,7 +199,9 @@ struct CallBaseVisitor : public llvm::InstVisitor<CallBaseVisitor> {
     if (I.getCalledFunction() != nullptr)
       return;
     auto* currentFunction = I.getParent()->getParent();
-    auto& currentNode = mcg->getSingleNode(currentFunction->getName().str());
+    auto* currentNodePtr = mcg->getSingleNode(currentFunction->getName().str());
+    assert(currentNodePtr && "Function of the call site must have exactly one node in the call graph");
+    auto& currentNode = *currentNodePtr;
     if (metaDataAvail) {
       size_t numAddedCalls = addVirtualCallTargets(I, currentNode);
       // This function pointer was a virtual call base, so we do not need to run the overapproximation

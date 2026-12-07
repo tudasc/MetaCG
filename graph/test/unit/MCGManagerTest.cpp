@@ -105,9 +105,10 @@ TEST_F(MCGManagerTest, GetSingleNode) {
   auto& mcgm = metacg::graph::MCGManager::get();
   auto& cg = *mcgm.getCallgraph();
   cg.insert("main");
-  ASSERT_EQ(cg.getSingleNode("main").getFunctionName(), "main");
+  ASSERT_NE(cg.getSingleNode("main"), nullptr);
+  ASSERT_EQ(cg.getSingleNode("main")->getFunctionName(), "main");
   cg.insert("main");
-  ASSERT_DEBUG_DEATH(cg.getSingleNode("main"), "There must be exactly one node with this name");
+  ASSERT_EQ(cg.getSingleNode("main"), nullptr);
 }
 
 TEST_F(MCGManagerTest, EraseNodeNoEdge) {

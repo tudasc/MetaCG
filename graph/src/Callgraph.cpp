@@ -8,7 +8,6 @@
 #include "metacg/metadata/EntryFunctionMD.h"
 
 #include <algorithm>
-#include <stdexcept>
 #include <string>
 
 int metacg_RegistryInstanceCounter{0};
@@ -223,15 +222,12 @@ CgNode* Callgraph::getFirstNode(const std::string& name) const {
   return nullptr;
 }
 
-CgNode& Callgraph::getSingleNode(const std::string& name) const {
+CgNode* Callgraph::getSingleNode(const std::string& name) const {
   auto it = nameIdMap.find(name);
-  if (it == nameIdMap.end()) {
-    throw std::out_of_range("No node with name '" + name + "' exists in the call graph");
+  if (it == nameIdMap.end() || it->second.size() != 1) {
+    return nullptr;
   }
-  assert(it->second.size() == 1 && "There must be exactly one node with this name");
-  auto* node = getNode(it->second.front());
-  assert(node && "This node should always exist");
-  return *node;
+  return getNode(it->second.front());
 }
 
 const Callgraph::NodeList& Callgraph::getAllNodesWithName(const std::string& name) const {
