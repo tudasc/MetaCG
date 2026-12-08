@@ -10,6 +10,7 @@
 
 #include "metacg/metadata/CallTypeMD.h"
 #include "metacg/metadata/CodeStatisticsMD.h"
+#include "metacg/metadata/DeclarationsMD.h"
 #include "metacg/metadata/EntryFunctionMD.h"
 #include "metacg/metadata/FileInfoMD.h"
 #include "metacg/metadata/InlineMD.h"

@@ -6,6 +6,7 @@
 
 #include "metacg/io/IdMapping.h"
 #include "metacg/metadata/CodeStatisticsMD.h"
+#include "metacg/metadata/DeclarationsMD.h"
 #include "metacg/metadata/LoopMD.h"
 #include "metacg/metadata/NumConditionalBranchMD.h"
 #include "metacg/metadata/NumOperationsMD.h"
@@ -167,6 +168,43 @@ TEST(BuiltinMDTest, NumOperationsMDReadsValues) {
   EXPECT_EQ(md.numberOfControlFlowOps, 3);
   EXPECT_EQ(md.numberOfMemoryAccesses, 4);
   EXPECT_EQ(md.toJson(nodeMapping), j);
+}
+
+TEST(BuiltinMDTest, DeclarationsMDRoundtrip) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  // Unsorted and with a duplicate, the metadata stores a sorted set
+  const json j{{"locations",
+                {{{"file", "b.cpp"}, {"line", 3}},
+                 {{"file", "a.h"}, {"line", 7}},
+                 {{"file", "a.h"}, {"line", 2}},
+                 {{"file", "b.cpp"}, {"line", 3}}}}};
+  DeclarationsMD md(j, strMapping);
+  ASSERT_EQ(md.locations.size(), 3);
+  const json expected{
+      {"locations",
+       {{{"file", "a.h"}, {"line", 2}}, {{"file", "a.h"}, {"line", 7}}, {{"file", "b.cpp"}, {"line", 3}}}}};
+  EXPECT_EQ(md.toJson(nodeMapping), expected);
+
+  DeclarationsMD fromJson(md.toJson(nodeMapping), strMapping);
+  EXPECT_EQ(fromJson.locations, md.locations);
+
+  DeclarationsMD empty;
+  EXPECT_EQ(empty.toJson(nodeMapping), (json{{"locations", json::array()}}));
+}
+
+TEST(BuiltinMDTest, DeclarationsMDMergeUnitesLocations) {
+  DeclarationsMD a;
+  a.locations = {{"a.h", 2}, {"a.cpp", 4}};
+  DeclarationsMD b;
+  b.locations = {{"a.h", 2}, {"b.cpp", 3}};
+
+  a.merge(b, std::nullopt, {});
+  const std::set<DeclarationLocation> expected{{"a.cpp", 4}, {"a.h", 2}, {"b.cpp", 3}};
+  EXPECT_EQ(a.locations, expected);
+  // The merged-in metadata is not changed
+  EXPECT_EQ(b.locations.size(), 2);
 }
 
 }  // namespace
