@@ -1,7 +1,5 @@
 ## Testcase overview
 
-Ground truths live in `../groundtruthes/`. Their `cgA`/`cgB` paths are not compared.
-
 | Testcase                           | Description         | Flags                | Notes                         | Differs? | groundtruth file              |
 | ---------------------------------- | ------------------- | -------------------- | ----------------------------- | -------- | ----------------------------- |
 | cgA_basic vs. cgB_basic            | node missing        | none                 | "bar" missing in B            | yes      | node_missing.json             |

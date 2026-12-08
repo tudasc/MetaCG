@@ -28,7 +28,7 @@ mkdir -p "$output_dir"
 passed=0
 failed=0
 
-groundtruth_dir="./groundtruthes"
+groundtruth_dir="./groundtruths"
 
 # Compares a cgdiff JSON output against a ground truth.
 # The "cgA"/"cgB" entries hold absolute, machine-specific paths and are not compared.
