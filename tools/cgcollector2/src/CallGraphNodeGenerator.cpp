@@ -654,11 +654,10 @@ void CallGraphNodeGenerator::addNode(const clang::FunctionDecl* const D) {
   for (auto& name : getMangledNames(D)) {
     // Add the function to the callgraph
     metacg::CgNode& node = callgraph->getOrInsertNode(name);
-    node.setOrigin(origin);
     // This is so we overwrite if we ever find the body of a function after a predeclare
     node.setHasBody(D->hasBody());
-    // Same for the origin: prefer the location of the definition over a predeclaration
-    if (!node.getOrigin() || D->isThisDeclarationADefinition()) {
+    // The origin of a function is its definition
+    if (D->isThisDeclarationADefinition()) {
       node.setOrigin(origin);
     }
     if (auto cxxmethod = dyn_cast<CXXMethodDecl>(D); cxxmethod != nullptr && cxxmethod->isVirtual()) {

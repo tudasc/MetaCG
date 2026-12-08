@@ -1,9 +1,11 @@
 cgcollectorExe=cgcollector2
 testerExe=cgdiff
-# fileProperties contain absolute, machine-specific origin paths, so they are not compared
-testerArgs="--ignore-md-key=fileProperties"
+# fileProperties and node origins contain absolute, machine-specific paths, so they are not compared
+testerArgs="--ignore-md-key=fileProperties --ignore-origin"
 cgmergeExe=cgmerge2
+cgformatExe=cgformat
 build_dir=build # may be changed with opt 'b'
+
 
 WORKDIR=$(mktemp -d "$(pwd)/run_XXXXXX")
 LOGDIR="$WORKDIR/log"
@@ -263,7 +265,28 @@ for tc in "${multiTests[@]}"; do
 done
 echo "Multi file test failures: $mfails"
 
-tfails=$((sfails+mfails))
+echo -e "\n --- Running format V4 origin tests"
+
+ofails=0
+testGlob="./input/origins/*.cpp"
+for tc in ${testGlob}; do
+  echo "Running test ${tc}"
+  $cgcollectorExe --metacg-format-version=4 ${tc} >> $LOGDIR/testrun.log 2>&1
+  outputFile=$(dirname ${tc})/$(basename ${tc} .cpp)
+  #Modify path prefixes to match execution environment agnostic ground truth files
+  prefix=$(pwd | sed 's#^/##; s#/$##')
+  LD_PRELOAD=$(dirname $(which $cgcollectorExe))/libcgcollector2-metadata.so $cgformatExe --apply --origin_prefix="..." --origin_prefix_to_replace=$prefix $outputFile.mcg >> $LOGDIR/testrun.log 2>&1
+  $testerExe $outputFile.mcg $outputFile.gtmcg >> $LOGDIR/testrun.log 2>&1
+  if [ $? -ne 0 ]; then
+    echo "Failure for file: $tc. Keeping generated file for inspection"
+    ofails=$((ofails + 1))
+  else
+    rm $outputFile.mcg
+  fi
+done
+echo "Origin test failures: $ofails"
+
+tfails=$((sfails+mfails+ofails))
 echo -e "$tfails failures occured when running tests"
 #Clean up empty directories in run dir
 find "$WORKDIR" -type d -empty -delete
