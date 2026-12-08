@@ -10,7 +10,7 @@
                 "functionName": "_Z3getv",
                 "hasBody": true,
                 "meta": {},
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "1": {
                 "callees": {
@@ -26,21 +26,21 @@
                         ]
                     }
                 },
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "10": {
                 "callees": {},
                 "functionName": "_ZN4Base4testEv",
                 "hasBody": true,
                 "meta": {},
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "11": {
                 "callees": {},
                 "functionName": "_ZN4BaseC2Ev",
                 "hasBody": true,
                 "meta": {},
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "12": {
                 "callees": {},
@@ -55,14 +55,14 @@
                         "overrides": []
                     }
                 },
-                "origin": "placeholder"
+                "origin": null
             },
             "13": {
                 "callees": {},
                 "functionName": "_ZN4BaseD2Ev",
                 "hasBody": true,
                 "meta": {},
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "14": {
                 "callees": {},
@@ -98,7 +98,7 @@
                         "overrides": []
                     }
                 },
-                "origin": "./A.h"
+                "origin": null
             },
             "3": {
                 "callees": {
@@ -122,14 +122,14 @@
                 "functionName": "main",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/main.cpp"
             },
             "4": {
                 "callees": {},
                 "functionName": "puts",
                 "hasBody": false,
                 "meta": {},
-                "origin": "/usr/include/stdio.h"
+                "origin": null
             },
             "5": {
                 "callees": {
@@ -142,7 +142,7 @@
                 "functionName": "_Z4todov",
                 "hasBody": true,
                 "meta": {},
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "6": {
                 "callees": {
@@ -158,7 +158,7 @@
                         ]
                     }
                 },
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "7": {
                 "callees": {
@@ -167,7 +167,7 @@
                 "functionName": "_ZN1BC2Ev",
                 "hasBody": true,
                 "meta": {},
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "8": {
                 "callees": {
@@ -184,7 +184,7 @@
                         ]
                     }
                 },
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "9": {
                 "callees": {
@@ -200,7 +200,7 @@
                         ]
                     }
                 },
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             }
         }
     },

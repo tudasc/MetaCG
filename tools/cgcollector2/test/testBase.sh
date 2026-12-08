@@ -304,5 +304,5 @@ echo "Origin test failures: $ofails"
 tfails=$((sfails+mfails+ofails))
 echo -e "$tfails failures occured when running tests"
 #Clean up empty directories in run dir
-find "$WORKDIR" -type d -empty -delete
+find "$WORKDIR" -type d -empty it -delete
 exit $tfails

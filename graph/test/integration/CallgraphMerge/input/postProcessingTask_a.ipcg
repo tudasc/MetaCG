@@ -23,7 +23,7 @@
                         ]
                     }
                 },
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "_ZN4Base3fooEv": {
                 "callees": {},
@@ -37,7 +37,7 @@
                         "overrides": []
                     }
                 },
-                "origin": "./A.h"
+                "origin": null
             },
             "main": {
                 "callees": {
@@ -56,14 +56,14 @@
                 "functionName": "main",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/main.cpp"
             },
             "puts": {
                 "callees": {},
                 "functionName": "puts",
                 "hasBody": false,
                 "meta": {},
-                "origin": "/usr/include/stdio.h"
+                "origin": null
             }
         }
     },
