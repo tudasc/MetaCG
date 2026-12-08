@@ -30,44 +30,27 @@ failed=0
 
 groundtruth_dir="./groundtruths"
 
-# Compares a cgdiff JSON output against a ground truth.
-# The "cgA"/"cgB" entries hold absolute, machine-specific paths and are not compared.
-# Lists of strings are sorted, because cgdiff emits some of them from unordered sets.
+# Prints a cgdiff JSON output in a canonical form for comparison:
+# the "cgA"/"cgB" entries hold absolute, machine-specific paths and are dropped,
+# lists of strings are sorted (cgdiff emits some of them from unordered sets), and object keys are sorted.
+normalize_diff_output() {
+  jq -S 'del(.cgA, .cgB) | walk(if type == "array" and all(.[]; type == "string") then sort else . end)' "$1"
+}
+
+# Compares a cgdiff JSON output against a ground truth and prints the difference on mismatch.
 compare_diff_output() {
   local output_file="$1"
   local groundtruth_file="$2"
+  local expected actual
 
-  python3 - "$output_file" "$groundtruth_file" <<'PYEOF'
-import json
-import sys
+  expected=$(normalize_diff_output "$groundtruth_file") || return 1
+  actual=$(normalize_diff_output "$output_file") || return 1
 
-
-def normalize(value):
-    if isinstance(value, dict):
-        return {k: normalize(v) for k, v in value.items()}
-    if isinstance(value, list):
-        items = [normalize(v) for v in value]
-        if all(isinstance(v, str) for v in items):
-            items.sort()
-        return items
-    return value
-
-
-def load(path):
-    with open(path) as f:
-        data = json.load(f)
-    data.pop("cgA", None)
-    data.pop("cgB", None)
-    return normalize(data)
-
-
-actual = load(sys.argv[1])
-expected = load(sys.argv[2])
-if actual != expected:
-    print("\n  expected: " + json.dumps(expected, sort_keys=True), file=sys.stderr)
-    print("  actual:   " + json.dumps(actual, sort_keys=True), file=sys.stderr)
-    sys.exit(1)
-PYEOF
+  if [ "$expected" != "$actual" ]; then
+    echo
+    diff -u --label expected --label actual <(echo "$expected") <(echo "$actual") | sed 's/^/  /'
+    return 1
+  fi
 }
 
 # Param 1, 2: the graphs to compare
