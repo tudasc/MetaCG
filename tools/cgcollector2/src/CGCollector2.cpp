@@ -7,6 +7,7 @@
 #include "Completion.h"
 #include "CompletionLLVM.h"
 #include "cgcollector2/collector/CodeStatisticsCollector.h"
+#include "cgcollector2/collector/DeclarationsCollector.h"
 #include "cgcollector2/collector/FileInfoCollector.h"
 #include "cgcollector2/collector/GlobalLoopDepthCollector.h"
 #include "cgcollector2/collector/LoopDepthCollector.h"
@@ -64,6 +65,7 @@ static opt<std::string> cgout("cg-file", desc("Output file for the generated cal
 
 enum class Collectors {
   CodeStatistics,
+  Declarations,
   FileInfo,
   GlobalLoopDepth,
   LoopDepth,
@@ -81,6 +83,7 @@ static list<Collectors> collectorList(
     desc("Builtin collections:"),
     values(clEnumValN(Collectors::None, "None", "don't use collectors"),
            clEnumValN(Collectors::CodeStatistics, "CodeStatistics", "number of declared variables"),
+           clEnumValN(Collectors::Declarations, "Declarations", "file and line of every declaration of a function"),
            clEnumValN(Collectors::FileInfo, "FileInfo", "Filename and whether it is a system include"),
            clEnumValN(Collectors::GlobalLoopDepth, "GlobalLoopDepth", "global nesting level of loops "),
            clEnumValN(Collectors::LoopDepth, "LoopDepth", "nesting level of loops"),
@@ -280,6 +283,11 @@ int main(int argc, const char** argv) {
     if (llvm::is_contained(collectorList, Collectors::CodeStatistics) ||
         llvm::is_contained(collectorList, Collectors::All)) {
       mcs.push_back(new CodeStatisticsCollector());
+    }
+
+    if (llvm::is_contained(collectorList, Collectors::Declarations) ||
+        llvm::is_contained(collectorList, Collectors::All)) {
+      mcs.push_back(new DeclarationsCollector());
     }
 
     if (llvm::is_contained(collectorList, Collectors::FileInfo) || llvm::is_contained(collectorList, Collectors::All)) {
