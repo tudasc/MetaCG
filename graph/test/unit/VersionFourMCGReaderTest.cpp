@@ -142,13 +142,13 @@ TEST(V4MCGReaderTest, NodesAndSingleEdge) {
   const Callgraph& graph = *mcgm.getCallgraph();
   EXPECT_EQ(graph.size(), 3);
 
-  metacg::CgNode* function1 = &graph.getSingleNode("Function1");
+  metacg::CgNode* function1 = graph.getSingleNode("Function1");
   ASSERT_NE(function1, nullptr);
   EXPECT_EQ(function1->getFunctionName(), "Function1");
   EXPECT_EQ(function1->getHasBody(), true);
   EXPECT_EQ(function1->getOrigin(), "function1and2.cpp");
 
-  metacg::CgNode* function2 = &graph.getSingleNode("Function2");
+  metacg::CgNode* function2 = graph.getSingleNode("Function2");
   ASSERT_NE(function2, nullptr);
   EXPECT_EQ(function2->getFunctionName(), "Function2");
   EXPECT_EQ(function2->getHasBody(), false);
@@ -156,7 +156,7 @@ TEST(V4MCGReaderTest, NodesAndSingleEdge) {
 
   EXPECT_EQ(function1->getOrigin(), function2->getOrigin());
 
-  metacg::CgNode* function3 = &graph.getSingleNode("Function3");
+  metacg::CgNode* function3 = graph.getSingleNode("Function3");
   ASSERT_NE(function3, nullptr);
   EXPECT_EQ(function3->getFunctionName(), "Function3");
   EXPECT_EQ(function3->getHasBody(), true);
@@ -215,8 +215,8 @@ TEST(V4MCGReaderTest, NodeMetaData) {
   mcgm.addToManagedGraphs("newCallgraph", reader.read());
   const Callgraph& graph = *mcgm.getCallgraph();
 
-  EXPECT_EQ(graph.getSingleNode("main").getMetaDataContainer().size(), 1);
-  EXPECT_NE(graph.getSingleNode("main").get<SimpleTestMD>(), nullptr);
+  EXPECT_EQ(graph.getSingleNode("main")->getMetaDataContainer().size(), 1);
+  EXPECT_NE(graph.getSingleNode("main")->get<SimpleTestMD>(), nullptr);
 }
 
 TEST(V4MCGReaderTest, NodeMetaDataWithRef) {
@@ -262,8 +262,8 @@ TEST(V4MCGReaderTest, NodeMetaDataWithRef) {
   mcgm.addToManagedGraphs("newCallgraph", reader.read());
   const Callgraph& graph = *mcgm.getCallgraph();
 
-  EXPECT_EQ(graph.getSingleNode("main").getMetaDataContainer().size(), 1);
-  auto refMD = graph.getSingleNode("main").get<RefTestMD>();
+  EXPECT_EQ(graph.getSingleNode("main")->getMetaDataContainer().size(), 1);
+  auto refMD = graph.getSingleNode("main")->get<RefTestMD>();
   EXPECT_NE(refMD, nullptr);
   auto nodeId = refMD->getNodeRef();
   EXPECT_EQ(graph.getNode(nodeId)->getFunctionName(), "foo");
@@ -304,8 +304,8 @@ TEST(V4MCGReaderTest, GlobalMetadata) {
   const Callgraph& graph = *mcgm.getCallgraph();
 
   EXPECT_TRUE(graph.has<metacg::EntryFunctionMD>());
-  EXPECT_EQ(graph.get<metacg::EntryFunctionMD>()->getEntryFunctionId(), graph.getSingleNode("thisIsMain").getId());
-  EXPECT_EQ(graph.getMain(), &graph.getSingleNode("thisIsMain"));
+  EXPECT_EQ(graph.get<metacg::EntryFunctionMD>()->getEntryFunctionId(), graph.getSingleNode("thisIsMain")->getId());
+  EXPECT_EQ(graph.getMain(), graph.getSingleNode("thisIsMain"));
 }
 
 TEST(V4MCGReaderTest, GlobalMetadataLegacyFormat) {
@@ -343,6 +343,6 @@ TEST(V4MCGReaderTest, GlobalMetadataLegacyFormat) {
   const Callgraph& graph = *mcgm.getCallgraph();
 
   EXPECT_TRUE(graph.has<metacg::EntryFunctionMD>());
-  EXPECT_EQ(graph.get<metacg::EntryFunctionMD>()->getEntryFunctionId(), graph.getSingleNode("thisIsMain").getId());
-  EXPECT_EQ(graph.getMain(), &graph.getSingleNode("thisIsMain"));
+  EXPECT_EQ(graph.get<metacg::EntryFunctionMD>()->getEntryFunctionId(), graph.getSingleNode("thisIsMain")->getId());
+  EXPECT_EQ(graph.getMain(), graph.getSingleNode("thisIsMain"));
 }

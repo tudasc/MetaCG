@@ -222,12 +222,12 @@ CgNode* Callgraph::getFirstNode(const std::string& name) const {
   return nullptr;
 }
 
-CgNode& Callgraph::getSingleNode(const std::string& name) const {
+CgNode* Callgraph::getSingleNode(const std::string& name) const {
   auto it = nameIdMap.find(name);
-  assert(it->second.size() == 1 && "There must be exactly one node with this name");
-  auto* node = getNode(it->second.front());
-  assert(node && "This node should always exist");
-  return *node;
+  if (it == nameIdMap.end() || it->second.size() != 1) {
+    return nullptr;
+  }
+  return getNode(it->second.front());
 }
 
 const Callgraph::NodeList& Callgraph::getAllNodesWithName(const std::string& name) const {
@@ -239,7 +239,7 @@ const Callgraph::NodeList& Callgraph::getAllNodesWithName(const std::string& nam
 }
 
 CgNode* Callgraph::getNode(NodeId id) const {
-  if (id > nodes.size()) {
+  if (id >= nodes.size()) {
     return nullptr;
   }
   return nodes.at(id).get();

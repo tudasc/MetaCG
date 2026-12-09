@@ -80,7 +80,7 @@ TEST_F(V4MCGWriterTest, TwoNodeCGWrite) {
   cg->getMain()->setHasBody(true);
 
   cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   const std::string generatorName = "Test";
   const metacg::MCGFileInfo mcgFileInfo = {{4, 0}, {generatorName, 0, 1, "TestSha"}};
@@ -103,7 +103,7 @@ TEST_F(V4MCGWriterTest, TwoNodeCGWriteUseName) {
   cg->getMain()->setHasBody(true);
 
   cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   const std::string generatorName = "Test";
   const metacg::MCGFileInfo mcgFileInfo = {{4, 0}, {generatorName, 0, 1, "TestSha"}};
@@ -125,7 +125,7 @@ TEST_F(V4MCGWriterTest, TwoNodeOneEdgeCGWrite) {
   cg->getMain()->setHasBody(true);
 
   cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   cg->addEdge("main", "foo");
 
@@ -150,7 +150,7 @@ TEST_F(V4MCGWriterTest, TwoNodeOneEdgeCGWriteUseName) {
   cg->getMain()->setHasBody(true);
 
   cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   cg->addEdge("main", "foo");
 
@@ -175,10 +175,10 @@ TEST_F(V4MCGWriterTest, FourNodeOneEdgeCGWrite) {
   cg->getMain()->setHasBody(true);
 
   cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   cg->insert("bar", "bar.cpp");
-  cg->getSingleNode("bar").setHasBody(false);
+  cg->getSingleNode("bar")->setHasBody(false);
 
   cg->addEdge("main", "foo");
 
@@ -205,10 +205,10 @@ TEST_F(V4MCGWriterTest, FourNodeOneEdgeCGWriteUseName) {
   cg->getMain()->setHasBody(true);
 
   cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   cg->insert("bar", "bar.cpp");
-  cg->getSingleNode("bar").setHasBody(false);
+  cg->getSingleNode("bar")->setHasBody(false);
 
   cg->addEdge("main", "foo");
 
@@ -305,7 +305,7 @@ TEST_F(V4MCGWriterTest, EdgeMetadataCGWrite) {
   auto& main = cg->insert("main", "main.cpp");
   cg->getMain()->setHasBody(true);
   auto& foo = cg->insert("foo", "main.cpp");
-  cg->getSingleNode("foo").setHasBody(true);
+  cg->getSingleNode("foo")->setHasBody(true);
 
   cg->addEdge("main", "foo");
 
