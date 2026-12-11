@@ -10,6 +10,4 @@ int useB();
 
 int useA() { return forwardTo(lambdaA)(1); }
 
-int main() {
-  return useA()+useB();
-}
+int main() { return useA() + useB(); }
