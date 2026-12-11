@@ -14,6 +14,7 @@
 #include "metacg/metadata/EntryFunctionMD.h"
 #include "metacg/metadata/FileInfoMD.h"
 #include "metacg/metadata/InlineMD.h"
+#include "metacg/metadata/LinkageTypeMD.h"
 #include "metacg/metadata/LoopMD.h"
 #include "metacg/metadata/MallocVariableMD.h"
 #include "metacg/metadata/NumConditionalBranchMD.h"

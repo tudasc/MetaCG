@@ -10,6 +10,7 @@
 #include "cgcollector2/collector/DeclarationsCollector.h"
 #include "cgcollector2/collector/FileInfoCollector.h"
 #include "cgcollector2/collector/GlobalLoopDepthCollector.h"
+#include "cgcollector2/collector/LinkageTypeCollector.h"
 #include "cgcollector2/collector/LoopDepthCollector.h"
 #include "cgcollector2/collector/MallocVariableCollector.h"
 #include "cgcollector2/collector/NumConditionalBranchCollector.h"
@@ -68,6 +69,7 @@ enum class Collectors {
   Declarations,
   FileInfo,
   GlobalLoopDepth,
+  LinkageType,
   LoopDepth,
   MallocVariable,
   NumConditionalBranches,
@@ -86,6 +88,7 @@ static list<Collectors> collectorList(
            clEnumValN(Collectors::Declarations, "Declarations", "file and line of every declaration of a function"),
            clEnumValN(Collectors::FileInfo, "FileInfo", "Filename and whether it is a system include"),
            clEnumValN(Collectors::GlobalLoopDepth, "GlobalLoopDepth", "global nesting level of loops "),
+           clEnumValN(Collectors::LinkageType, "LinkageType", "whether a function is marked extern, static or inline"),
            clEnumValN(Collectors::LoopDepth, "LoopDepth", "nesting level of loops"),
            clEnumValN(Collectors::MallocVariable, "MallocVariable", "number of mallocs"),
            clEnumValN(Collectors::NumConditionalBranches, "NumConditionalBranches", "number of branches"),
@@ -297,6 +300,11 @@ int main(int argc, const char** argv) {
     if (llvm::is_contained(collectorList, Collectors::GlobalLoopDepth) ||
         llvm::is_contained(collectorList, Collectors::All)) {
       mcs.push_back(new GlobalLoopDepthCollector());
+    }
+
+    if (llvm::is_contained(collectorList, Collectors::LinkageType) ||
+        llvm::is_contained(collectorList, Collectors::All)) {
+      mcs.push_back(new LinkageTypeCollector());
     }
 
     if (llvm::is_contained(collectorList, Collectors::LoopDepth) ||
