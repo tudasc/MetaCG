@@ -36,7 +36,9 @@ struct FileInfoCollector : cgcollector2::Plugin {
     const auto fileName = fileEntry->getName();
     std::string fileNameStr = fileName.str();
     result->fromSystemInclude = astCtx.getSourceManager().isInSystemHeader(sourceLocation);
-    result->origin = fileNameStr;
+    if (functionDecl->isThisDeclarationADefinition()){
+      result->origin = fileNameStr;
+    }
     result->lineNumber = astCtx.getSourceManager().getSpellingLineNumber(sourceLocation);
     return result;
   };

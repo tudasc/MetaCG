@@ -7,28 +7,28 @@
         "functionName": "_QMmodPset_mass_body",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/polymorphism/main.f90"
       },
       "1": {
         "callees": {},
         "functionName": "_QMmodPset_mass_charged_body",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/polymorphism/main.f90"
       },
       "2": {
         "callees": {},
         "functionName": "_QMmodPset_mass",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/polymorphism/main.f90"
       },
       "3": {
         "callees": { "0": {}, "1": {}, "2": {} },
         "functionName": "_QQmain",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/polymorphism/main.f90"
       }
     }
   },

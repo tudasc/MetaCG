@@ -16,7 +16,7 @@ $(TARGET): $(OBJS)
 	$(LD) -o $(TARGET) $(OBJS_JSON)
 
 $(BUILD_DIR)/%.o: %.f90 | $(BUILD_DIR)
-	$(FC) -c -module-dir $(BUILD_DIR) $(FCFLAGS) -o $@ $<
+	$(FC) -c -module-dir $(BUILD_DIR) $(FCFLAGS) -o $@ $(abspath $<)
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)

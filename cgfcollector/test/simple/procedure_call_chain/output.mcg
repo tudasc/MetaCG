@@ -7,14 +7,14 @@
         "functionName": "_QMexample_modPhello",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/procedure_call_chain/main.f90"
       },
       "1": {
         "callees": { "0": {} },
         "functionName": "_QQmain",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/procedure_call_chain/main.f90"
       }
     }
   },

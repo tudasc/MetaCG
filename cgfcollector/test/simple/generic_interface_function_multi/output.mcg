@@ -7,35 +7,35 @@
         "functionName": "_QMmPlen_s",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function_multi/main.f90"
       },
       "1": {
         "callees": {},
         "functionName": "_QMmPlen_c",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function_multi/main.f90"
       },
       "2": {
         "callees": { "1": {} },
         "functionName": "_QMmPassign_s_to_c",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function_multi/main.f90"
       },
       "3": {
         "callees": { "0": {} },
         "functionName": "_QMmPassign_c_to_s",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function_multi/main.f90"
       },
       "4": {
         "callees": {},
         "functionName": "_QQmain",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function_multi/main.f90"
       }
     }
   },

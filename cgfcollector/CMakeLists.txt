@@ -42,6 +42,7 @@ function(
   # build-time values for development
   set(CGFCOLLECTOR_FILE_NAME_LIB "${CMAKE_CURRENT_BINARY_DIR}/lib${PROJECT_NAME}.so")
   set(CGFCOLLECTOR_CGDIFF_BIN "${CMAKE_BINARY_DIR}/tools/cgdiff/cgdiff")
+  set(CGFCOLLECTOR_CGFORMAT_BIN "${CMAKE_BINARY_DIR}/tools/cgformat/cgformat")
   set(CGFCOLLECTOR_COMP_WRAPPER "${CMAKE_CURRENT_BINARY_DIR}/cgfcollector_comp_wrapper.sh")
   set(CGFCOLLECTOR_LINK_WRAPPER "${CMAKE_CURRENT_BINARY_DIR}/cgfcollector_link_wrapper.sh")
   set(CGFCOLLECTOR_TEST_CASES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/test")

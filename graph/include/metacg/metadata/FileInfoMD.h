@@ -74,7 +74,7 @@ class FileInfoMD : public metacg::MetaData::Registrar<FileInfoMD> {
 
   void applyMapping(const GraphMapping&) override {}
 
-  std::string origin;
+  std::optional<std::string> origin;
   bool fromSystemInclude;
   unsigned int lineNumber;
 };

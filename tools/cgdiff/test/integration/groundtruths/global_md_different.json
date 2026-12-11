@@ -6,8 +6,8 @@
         "nodeDiffs": {},
         "globalMetaDiff": {
             "entryFunction": {
-                "aValue": "\"thisIsMain\"",
-                "bValue": "\"thisIsNotMain\""
+                "aValue": "{\"function\":\"thisIsMain\"}",
+                "bValue": "{\"function\":\"thisIsNotMain\"}"
             }
         }
     }

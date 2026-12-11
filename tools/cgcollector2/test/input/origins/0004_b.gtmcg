@@ -1,0 +1,31 @@
+{
+    "_CG": {
+        "meta": {},
+        "nodes": {
+            "0": {
+                "callees": {},
+                "functionName": "_Z3fooi",
+                "hasBody": true,
+                "meta": {
+                    "FunctionSignatureMetadata": {
+                        "funcName": "foo",
+                        "paramTypes": [
+                            "int"
+                        ],
+                        "retType": "int",
+                        "thisType": ""
+                    }
+                },
+                "origin": ".../input/origins/0004_b.cpp"
+            }
+        }
+    },
+    "_MetaCG": {
+        "generator": {
+            "name": "CGFormat",
+            "sha": "735ca6d7998388b7ab886e24c1442a7eab55f110",
+            "version": "1.0"
+        },
+        "version": "4.0"
+    }
+}
