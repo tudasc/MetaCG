@@ -7,6 +7,7 @@
 #include "metacg/io/IdMapping.h"
 #include "metacg/metadata/CodeStatisticsMD.h"
 #include "metacg/metadata/DeclarationsMD.h"
+#include "metacg/metadata/LinkageTypeMD.h"
 #include "metacg/metadata/LoopMD.h"
 #include "metacg/metadata/NumConditionalBranchMD.h"
 #include "metacg/metadata/NumOperationsMD.h"
@@ -205,6 +206,49 @@ TEST(BuiltinMDTest, DeclarationsMDMergeUnitesLocations) {
   EXPECT_EQ(a.locations, expected);
   // The merged-in metadata is not changed
   EXPECT_EQ(b.locations.size(), 2);
+}
+
+TEST(BuiltinMDTest, LinkageTypeMDRoundtrip) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+
+  const json j{{"markedExtern", false}, {"markedStatic", true}, {"markedInline", true}};
+  LinkageTypeMD md(j, strMapping);
+  EXPECT_FALSE(md.markedExtern);
+  EXPECT_TRUE(md.markedStatic);
+  EXPECT_TRUE(md.markedInline);
+  EXPECT_EQ(md.toJson(nodeMapping), j);
+
+  LinkageTypeMD empty;
+  EXPECT_EQ(empty.toJson(nodeMapping),
+            (json{{"markedExtern", false}, {"markedStatic", false}, {"markedInline", false}}));
+
+  // Missing fields default to unmarked
+  LinkageTypeMD partial(json{{"markedExtern", true}}, strMapping);
+  EXPECT_TRUE(partial.markedExtern);
+  EXPECT_FALSE(partial.markedStatic);
+  EXPECT_FALSE(partial.markedInline);
+}
+
+TEST(BuiltinMDTest, LinkageTypeMDIsRegistered) {
+  NoStrMapping strMapping;
+  NoNodeMapping nodeMapping;
+  const json j{{"markedExtern", true}, {"markedStatic", false}, {"markedInline", true}};
+  auto md = MetaData::create<>(LinkageTypeMD::key, j, strMapping);
+  ASSERT_NE(md, nullptr);
+  EXPECT_EQ(md->toJson(nodeMapping), j);
+}
+
+TEST(BuiltinMDTest, LinkageTypeMDMergeKeepsMarkedSpecifiers) {
+  LinkageTypeMD a(true, false, false);
+  const LinkageTypeMD b(false, false, true);
+
+  a.merge(b, std::nullopt, {});
+  EXPECT_TRUE(a.markedExtern);
+  EXPECT_FALSE(a.markedStatic);
+  EXPECT_TRUE(a.markedInline);
+  // The merged-in metadata is not changed
+  EXPECT_FALSE(b.markedExtern);
 }
 
 }  // namespace
