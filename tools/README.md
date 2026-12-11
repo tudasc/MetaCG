@@ -64,11 +64,17 @@ extern "C" cgmerge2::Plugin* getCGMerge2Plugin() { return new MyPolicy(); }
 cgmerge2 --plugin-path ./libMyPolicy.so merged.mcg in_A.mcg in_B.mcg
 ```
 
-cgcollector2 ships the plugin `libcgcollector2-merge-policy.so` (policy `MergeByNameAndOriginAndSignature`).
-It matches nodes like `name-and-origin`, but additionally requires identical function signatures, taken from the
-`FunctionSignatureMetadata` that cgcollector2 emits when run without `--whole-program`.
-This keeps apart e.g. template instantiations with translation-unit-local types, which share mangled name and origin.
-Nodes without signature metadata are matched by name and origin only, and a warning is printed.
+cgcollector2 ships the plugin `libcgcollector2-merge-policy.so` (policy `MergeByNameAndSignature`).
+It merges nodes that are externally visible and have the same name and the same function signature:
+- Functions that are local to their translation unit (internal or no linkage, e.g. marked `static`, in an anonymous
+  namespace, or template instantiations with translation-unit-local types) are never merged. The visibility is taken
+  from the `linkageType` metadata, which cgcollector2 emits with `--LinkageType`.
+- The signatures are taken from the `FunctionSignatureMetadata` that cgcollector2 emits when run without
+  `--whole-program`.
+
+Nodes without either metadata are not merged, and a warning is printed.
+C code must be compiled as C23 or newer, as declarations without a prototype (`int foo();` before C23) have no
+parameter types and would not match their definition.
 
 ```
 cgmerge2 --plugin-path libcgcollector2-merge-policy.so merged.mcg in_A.mcg in_B.mcg
