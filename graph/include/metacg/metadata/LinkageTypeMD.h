@@ -14,31 +14,15 @@
 namespace metacg {
 
 /**
- * Whether a function is marked with the extern, static and/or inline specifier in the source code.
- * A function counts as marked if any of its declarations carries the specifier.
- * Only written specifiers are recorded: a function that is implicitly inline (e.g. a constexpr function or a member
- * function defined in its class) is not marked inline, and extern "C" does not mark a function extern.
- * Static member functions are not marked static, as the keyword does not give them internal linkage.
+ * This Metadata collects linkage information of a function.
+ * It stores whether a function is marked with the extern, static and/or inline specifier in the source code.
+ * Implicits inline and extern "C" are not stored
+ * Static member functions are not marked static, as it does not affect linkage
  *
- * Additionally records the linkage computed by the compiler: whether the function is externally visible, i.e. whether
- * a declaration in another translation unit can refer to the same function. This is false for every function with
- * internal or no linkage, also those not marked static: functions in anonymous namespaces, members of classes in
- * anonymous namespaces or of local classes, template instantiations with translation-unit-local arguments, and lambdas
- * in such contexts. It is true e.g. for lambdas in inline functions, which are the same entity in every translation
- * unit.
+ * It also stores external visibility, as internal functions are not valid targets for the linkers resolution step
  *
- * Also records whether a function is marked weak (`__attribute__((weak))` or `#pragma weak`) on any of its
- * declarations. If the function is defined in the translation unit, this is whether the definition is weak, i.e. the
- * linker uses a strong definition of the same function from another translation unit instead of it.
- *
- * Serialized as {"markedExtern": <bool>, "markedStatic": <bool>, "markedInline": <bool>, "markedWeak": <bool>,
- * "externallyVisible": <bool>}. Missing fields default to false.
- * Merging keeps extern, static and inline if either side is marked with it, as every translation unit sees only its own
- * declarations.
- * Weak follows the node whose core attributes the merge keeps, as it describes the definition the linker uses: the
- * source's value if the merge replaces the target node with the source node, otherwise the own value.
- * A merged function is externally visible only if both sides are: a function that is local to a translation unit
- * stays local if it is (wrongly) merged with another one.
+ * Lastly, it stores whether the function is a weak symbol, as a linker will overwrite the function
+
  */
 class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
  public:

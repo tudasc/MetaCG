@@ -76,6 +76,7 @@ bool linkagesAllowMerge(const CgNode& sourceNode, const CgNode& candidate) {
     return false;
   }
   if (!sourceLinkage->externallyVisible || !candidateLinkage->externallyVisible) {
+    assert(!sourceLinkage->externallyVisible && !candidateLinkage->externallyVisible && "In correct code, both instances should be external or internal");
     MCGLogger::logDebug(
         "Not merging '{}' (origin '{}') with node from origin '{}': {} node is local to its translation unit",
         sourceNode.getFunctionName(), sourceNode.getOrigin().value_or("<none>"),
