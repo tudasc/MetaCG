@@ -8,7 +8,10 @@
 #include "metacg/metadata/EntryFunctionMD.h"
 
 #include <algorithm>
+#include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 int metacg_RegistryInstanceCounter{0};
 
@@ -256,10 +259,18 @@ MergeRecorder Callgraph::mergeImpl(const metacg::Callgraph& other, const metacg:
   // Records performed merge actions to enable properly updating node references (in edges and metadata).
   MergeRecorder recorder;
 
-  // Step 1 & 2: iterate over all nodes, determine actions according to the policy, and merge the nodes into this
-  // graph.
+  // Step 1: Determine the merge actions for all source nodes against this graph as it was before the merge.
+  //         No node is inserted yet: nodes copied in during this merge carry no metadata until step 4, and nodes of
+  //         the same source graph were already kept apart when that graph was built, so they must never be matched
+  //         against each other.
+  std::vector<std::pair<const CgNode*, std::optional<MergeAction>>> decisions;
+  decisions.reserve(other.nodes.size());
   for (auto& node : other.nodes) {
-    auto match = policy.findMatchingNode(*this, *node);
+    decisions.emplace_back(node.get(), policy.findMatchingNode(*this, *node));
+  }
+
+  // Step 2: Apply the actions: merge the source node into the matched node or copy it into this graph.
+  for (auto& [node, match] : decisions) {
     if (match) {
       auto& action = match.value();
       auto targetNode = this->getNode(action.targetNode);

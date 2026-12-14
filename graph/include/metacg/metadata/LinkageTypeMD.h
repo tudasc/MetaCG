@@ -22,7 +22,6 @@ namespace metacg {
  * It also stores external visibility, as internal functions are not valid targets for the linkers resolution step
  *
  * Lastly, it stores whether the function is a weak symbol, as a linker will overwrite the function
-
  */
 class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
  public:

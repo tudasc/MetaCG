@@ -22,7 +22,7 @@ class NumStatementsMD : public metacg::MetaData::Registrar<NumStatementsMD> {
     }
     // Legacy files store the count directly instead of wrapping it in an object
     auto jsonNumStmts = j.is_object() ? j.at("count").get<long long int>() : j.get<long long int>();
-    metacg::MCGLogger::logDebug("Read {} stmts from file", jsonNumStmts);
+    metacg::MCGLogger::logTrace("Read {} stmts", jsonNumStmts);
     setNumberOfStatements(jsonNumStmts);
   }
 
