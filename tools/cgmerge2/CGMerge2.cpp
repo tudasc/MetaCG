@@ -122,24 +122,24 @@ int main(int argc, char** argv) {
     return EXIT_SUCCESS;
   }
 
+  // --log-level has a default value, so it is always set (result.count() does not count default values)
+  const auto logLevelStr = result["log-level"].as<std::string>();
   spdlog::level::level_enum logLevel;
-  if (result.count("log-level")) {
-    if (result["log-level"].as<std::string>() == "error")
-      logLevel = spdlog::level::err;
-    else if (result["log-level"].as<std::string>() == "warning")
-      logLevel = spdlog::level::warn;
-    else if (result["log-level"].as<std::string>() == "info")
-      logLevel = spdlog::level::info;
-    else if (result["log-level"].as<std::string>() == "debug")
-      logLevel = spdlog::level::debug;
-    else if (result["log-level"].as<std::string>() == "trace")
-      logLevel = spdlog::level::trace;
-    else if (result["log-level"].as<std::string>() == "off")
-      logLevel = spdlog::level::off;
-    else {
-      MCGLogger::logError("Log-level: {} not supported", result["log-level"].as<std::string>());
-      return EXIT_FAILURE;
-    }
+  if (logLevelStr == "error")
+    logLevel = spdlog::level::err;
+  else if (logLevelStr == "warning")
+    logLevel = spdlog::level::warn;
+  else if (logLevelStr == "info")
+    logLevel = spdlog::level::info;
+  else if (logLevelStr == "debug")
+    logLevel = spdlog::level::debug;
+  else if (logLevelStr == "trace")
+    logLevel = spdlog::level::trace;
+  else if (logLevelStr == "off")
+    logLevel = spdlog::level::off;
+  else {
+    MCGLogger::logError("Log-level: {} not supported", logLevelStr);
+    return EXIT_FAILURE;
   }
 
   metacg::MCGLogger::instance().getConsole()->set_level(logLevel);

@@ -4,6 +4,7 @@
  * https://github.com/tudasc/metacg/LICENSE.txt
  */
 
+#include "cgcollector2/metadata/exported/AllAliasMetadata.h"
 #include "cgcollector2/metadata/exported/FunctionSignatureMetadata.h"
 #include "cgmerge2/interface/CGMerge2Plugin.h"
 
@@ -11,9 +12,12 @@
 #include "metacg/LoggerUtil.h"
 #include "metacg/MergePolicy.h"
 #include "metacg/metadata/LinkageTypeMD.h"
+#include "metacg/metadata/OverrideMD.h"
 
 #include <cassert>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 using namespace metacg;
@@ -86,6 +90,109 @@ bool linkagesAllowMerge(const CgNode& sourceNode, const CgNode& candidate) {
   return true;
 }
 
+/**
+ * Adds the calls through function pointers that cgcollector2 could not resolve within a single translation unit.
+ * Every node carrying AllAliasMetadata gets an edge to every node whose signature is in its 'mightCall' list. This
+ * covers both function pointer parameters of functions without a body and calls through function pointers inside
+ * function bodies. This is the same overapproximation cgcollector2 applies in --whole-program mode.
+ * @return the number of edges added
+ */
+size_t addFunctionPointerEdges(Callgraph& cg) {
+  std::unordered_map<FunctionSignature, std::vector<NodeId>> signatureToNodeIds;
+  for (const auto& node : cg.getNodes()) {
+    if (!node) {
+      continue;
+    }
+    if (const auto* signature = getFunctionSignature(*node)) {
+      signatureToNodeIds[*signature].push_back(node->getId());
+    } else {
+      MCGLogger::logDebug("'{}' has no {}, it can not be the target of a function pointer call",
+                          node->getFunctionName(), FunctionSignatureMetadata::key);
+    }
+  }
+
+  size_t addedEdges = 0;
+  for (const auto& node : cg.getNodes()) {
+    if (!node || !node->has<AllAliasMetadata>()) {
+      continue;
+    }
+    for (const auto& target : node->get<AllAliasMetadata>()->mightCall) {
+      const auto it = signatureToNodeIds.find(target);
+      if (it == signatureToNodeIds.end()) {
+        MCGLogger::logDebug("'{}' might call a function of signature {}, but no such function exists",
+                            node->getFunctionName(), target.toString());
+        continue;
+      }
+      for (const auto targetId : it->second) {
+        if (cg.existsEdge(node->getId(), targetId)) {
+          continue;
+        }
+        MCGLogger::logDebug("Adding function pointer edge '{}' -> '{}'", node->getFunctionName(),
+                            cg.getNode(targetId)->getFunctionName());
+        cg.addEdge(node->getId(), targetId);
+        ++addedEdges;
+      }
+    }
+  }
+  return addedEdges;
+}
+
+/**
+ * @return all functions that (transitively) override the function with the given id, excluding the function itself
+ */
+std::vector<NodeId> collectTransitiveOverriders(const Callgraph& cg, NodeId id) {
+  std::vector<NodeId> overriders;
+  std::unordered_set<NodeId> visited{id};
+  std::vector<NodeId> worklist{id};
+  while (!worklist.empty()) {
+    const auto* node = cg.getNode(worklist.back());
+    worklist.pop_back();
+    const auto* overrideMD = node ? node->get<OverrideMD>() : nullptr;
+    if (!overrideMD) {
+      continue;
+    }
+    for (const auto overriderId : overrideMD->overriddenBy) {
+      // A visited set, as multiple inheritance can make a function reachable on several paths
+      if (!cg.getNode(overriderId) || !visited.insert(overriderId).second) {
+        continue;
+      }
+      overriders.push_back(overriderId);
+      worklist.push_back(overriderId);
+    }
+  }
+  return overriders;
+}
+
+/**
+ * Materializes virtual dispatch: every caller of a virtual function gets an edge to every function that (transitively)
+ * overrides it, as the call may be dispatched to any of them. OverrideMD only records direct override relations.
+ * Callers do not get edges to the functions the callee overrides, nor to its siblings in the class hierarchy.
+ * @return the number of edges added
+ */
+size_t addOverrideEdges(Callgraph& cg) {
+  size_t addedEdges = 0;
+  for (const auto& node : cg.getNodes()) {
+    if (!node || !node->has<OverrideMD>() || node->get<OverrideMD>()->overriddenBy.empty()) {
+      continue;
+    }
+    const auto overriders = collectTransitiveOverriders(cg, node->getId());
+    // getCallers returns a copy, so adding edges while iterating is safe.
+    // The overriders are transitive, so edges added here never require further edges.
+    for (const auto* caller : cg.getCallers(node->getId())) {
+      for (const auto overriderId : overriders) {
+        if (cg.existsEdge(caller->getId(), overriderId)) {
+          continue;
+        }
+        MCGLogger::logDebug("Adding override edge '{}' -> '{}' (overrides '{}')", caller->getFunctionName(),
+                            cg.getNode(overriderId)->getFunctionName(), node->getFunctionName());
+        cg.addEdge(caller->getId(), overriderId);
+        ++addedEdges;
+      }
+    }
+  }
+  return addedEdges;
+}
+
 }  // namespace
 
 /**
@@ -101,12 +208,21 @@ bool linkagesAllowMerge(const CgNode& sourceNode, const CgNode& candidate) {
  *     Nodes that fail any of these checks are kept separate. Nodes without signature metadata or linkage type metadata,
  *     are never merged and a (unique) warning is emitted.
  *
+ *
  *  Fixme: This is known to be broken for C codes from C17 or earlier.
  *    In those, the declaration int foo() is allowed to match against the definition int foo(int a, int b){...}
  *
  *  Fixme: This is a (moderately wrong) overapproximation for strong-weak linkage pairs.
  *    The merge adds the edges and merges the metadata of both definitions, so the callees of the weak
  *    definition remain on the merged node. Dropping them needs support in Callgraph::merge.
+ *
+ *  After merging, the plugin adds the edges cgcollector2 can only determine for the whole program:
+ *  1. Function pointer calls: every node with 'AllAliasMetadata' gets edges to all functions whose signature is in its
+ *     'mightCall' list (function pointer parameters of body-less functions and calls through pointers in bodies).
+ *  2. Virtual dispatch: every caller of a function gets edges to all functions that (transitively) override it, based on
+ *     'OverrideMD' (cgcollector2 --OverrideMD).
+ *  Step 1 runs first, so a call through a pointer to a virtual member function also reaches its overriders. If the
+ *  required metadata is missing, the corresponding step adds no edges.
  */
 struct MergeByNameAndSignature final : cgmerge2::Plugin {
   std::optional<MergeAction> findMatchingNode(const Callgraph& targetCG, const CgNode& sourceNode) const final {
@@ -162,10 +278,13 @@ struct MergeByNameAndSignature final : cgmerge2::Plugin {
 
   std::string getPluginName() const final { return "MergeByNameAndSignature"; }
 
-  void postProcessingTask(metacg::Callgraph*) override {
-    MCGLogger::logInfo("Doing post processing\n");
+  void postProcessingTask(metacg::Callgraph* mergedCG) override {
+    assert(mergedCG && "Post-processing requires a merged graph");
+    const auto functionPointerEdges = addFunctionPointerEdges(*mergedCG);
+    MCGLogger::logInfo("Added {} edges for calls through function pointers", functionPointerEdges);
+    const auto overrideEdges = addOverrideEdges(*mergedCG);
+    MCGLogger::logInfo("Added {} edges for overriding functions", overrideEdges);
   }
-
 };
 
 extern "C" {
