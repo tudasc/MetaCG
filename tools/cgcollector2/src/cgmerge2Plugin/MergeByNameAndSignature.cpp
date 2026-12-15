@@ -161,6 +161,11 @@ struct MergeByNameAndSignature final : cgmerge2::Plugin {
   }
 
   std::string getPluginName() const final { return "MergeByNameAndSignature"; }
+
+  void postProcessingTask(metacg::Callgraph*) override {
+    MCGLogger::logInfo("Doing post processing\n");
+  }
+
 };
 
 extern "C" {

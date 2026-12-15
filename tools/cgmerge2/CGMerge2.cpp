@@ -98,7 +98,7 @@ int main(int argc, char** argv) {
     ("p,merge-policy", "How nodes are matched during merging. 'name': nodes with the same function name are merged. "
                        "'name-and-origin': nodes are merged only if both function name and origin are the same.",
                        cxxopts::value<std::string>()->default_value("name"), "name|name-and-origin")
-    ("log-level", "The lowest severity of log messages to be emitted", cxxopts::value<std::string>(), "error|warning|info|debug|trace|off")
+    ("log-level", "The lowest severity of log messages to be emitted", cxxopts::value<std::string>()->default_value("info"), "error|warning|info|debug|trace|off")
     ("mp,plugin-path", "Path to a shared library providing a user-defined merge policy. "
                        "If set, --merge-policy is ignored.", cxxopts::value<std::string>(), "path")
     ("output", "Output call graph file", cxxopts::value<std::string>())
@@ -152,6 +152,8 @@ int main(int argc, char** argv) {
   }
 
   std::unique_ptr<MergePolicy> mergePolicy;
+  // Non-owning view of the loaded plugin (owned by mergePolicy), needed to run its post-processing step.
+  cgmerge2::Plugin* plugin = nullptr;
   if (result.count("plugin-path")) {
     if (result.count("plugin-path") > 1) {
       MCGLogger::logError("Only a single plugin can be loaded, but --plugin-path was given {} times",
@@ -162,12 +164,13 @@ int main(int argc, char** argv) {
       MCGLogger::logWarn("A merge policy plugin is loaded, ignoring --merge-policy={}",
                          result["merge-policy"].as<std::string>());
     }
-    auto plugin = loadPlugin(result["plugin-path"].as<std::string>());
-    if (!plugin) {
+    auto loadedPlugin = loadPlugin(result["plugin-path"].as<std::string>());
+    if (!loadedPlugin) {
       return EXIT_FAILURE;
     }
-    MCGLogger::logInfo("Using merge policy from plugin '{}'", plugin->getPluginName());
-    mergePolicy = std::move(plugin);
+    MCGLogger::logInfo("Using merge policy from plugin '{}'", loadedPlugin->getPluginName());
+    plugin = loadedPlugin.get();
+    mergePolicy = std::move(loadedPlugin);
   } else {
     const auto policyName = result["merge-policy"].as<std::string>();
     mergePolicy = createMergePolicy(policyName);
@@ -217,6 +220,12 @@ int main(int argc, char** argv) {
     }
     auto cg = mcgReader->read();
     mergeWithSelectedPolicy(*mergedCg, *cg);
+  }
+
+  // Run the plugin's post-processing exactly once, on the final merged graph and outside the parallel region.
+  if (plugin) {
+    MCGLogger::logDebug("Running post-processing of plugin '{}'", plugin->getPluginName());
+    plugin->postProcessingTask(mergedCg.get());
   }
 
   mcgManager.addToManagedGraphs("merged", std::move(mergedCg), true);

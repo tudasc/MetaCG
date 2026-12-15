@@ -46,6 +46,13 @@ struct Plugin : public metacg::MergePolicy {
    */
   virtual std::string getPluginName() const { return "unnamed Plugin"; }
 
+  /**
+   * Overwrite this if you want your plugin to do an additional post-processing step after the merge is complete.
+   * CGMerge2 calls this exactly once, after all input graphs have been merged, on the final merged graph.
+   * @param mergedCG the final merged graph, before it is written out
+   */
+  virtual void postProcessingTask([[maybe_unused]] metacg::Callgraph* mergedCG) {};
+
   ~Plugin() override = default;
 };
 }  // namespace cgmerge2
