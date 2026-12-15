@@ -26,7 +26,7 @@ void metacg::completion::completeLLVMOptions(std::string_view partial, llvm::cl:
   llvm::StringRef prefix(partial.data(), partial.size());
   llvm::cl::HideUnrelatedOptions(category);
 
-  if (startswith_shim(prefix, "-")) {
+  if (!startswith_shim(prefix, "-")) {
     return;
   }
   const bool singleDash = startswith_shim(prefix, "-") && !startswith_shim(prefix, "--");

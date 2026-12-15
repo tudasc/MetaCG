@@ -2,6 +2,12 @@
 #include <iostream>
 
 void metacg::completion::completeCXXOptsOptions(std::string_view partial, const cxxopts::Options& options) {
+  // Only complete options. Anything else (e.g. a file name) yields no candidates,
+  // so the shell falls back to its default (file name) completion.
+  if (partial.empty() || partial.front() != '-') {
+    return;
+  }
+
   // Ignore leading dashes: "--ver" and "-ver" both match "verbose".
   while (!partial.empty() && partial.front() == '-') {
     partial.remove_prefix(1);
