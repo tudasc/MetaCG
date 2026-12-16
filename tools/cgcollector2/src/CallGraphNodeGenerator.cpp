@@ -564,6 +564,29 @@ bool CallGraphNodeGenerator::VisitCXXConstructExpr(clang::CXXConstructExpr* CE) 
   return true;
 }
 
+// An inheriting constructor (`using Base::Base;`) calls the base class constructor through a CXXInheritedCtorInitExpr
+// in its implicit base initializer.
+bool CallGraphNodeGenerator::VisitCXXInheritedCtorInitExpr(clang::CXXInheritedCtorInitExpr* E) {
+  metacg::MCGLogger::logTrace("{} {}", __FUNCTION__, (void*)E);
+  if (!topLevelFD) {
+    metacg::MCGLogger::logDebug(
+        "We are not inside a function, no call edge to be drawn for inherited constructor init expression {}",
+        (void*)E);
+    return true;
+  }
+  assert(E->getConstructor() != nullptr);
+  if (!captureCtorsDtors) {
+    return true;
+  }
+  if (!shouldIncludeFunction(E->getConstructor())) {
+    // The constructor itself is not captured, so no call will be mapped
+    return true;
+  }
+  // An inherited constructor call is never elided, so unlike VisitCXXConstructExpr there is no isElidable check
+  addEdge(E->getConstructor());
+  return true;
+}
+
 // We need to visit the var decls and then filter for local CXXRecords as the underlying CXXConstructExpr does not allow
 // us to access the storage kind
 bool CallGraphNodeGenerator::VisitVarDecl(clang::VarDecl* VD) {

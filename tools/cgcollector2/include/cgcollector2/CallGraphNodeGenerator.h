@@ -73,6 +73,8 @@ class CallGraphNodeGenerator : public clang::RecursiveASTVisitor<CallGraphNodeGe
 
   bool VisitCXXConstructExpr(clang::CXXConstructExpr* CE);
 
+  bool VisitCXXInheritedCtorInitExpr(clang::CXXInheritedCtorInitExpr* E);
+
   bool VisitVarDecl(clang::VarDecl* VD);
 
   bool VisitCXXDeleteExpr(clang::CXXDeleteExpr* DE);
