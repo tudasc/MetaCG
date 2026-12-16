@@ -2,7 +2,7 @@
 #
 # File: TargetCollector.py
 # This utility script allows to generate the whole-program call-graph for a given cmake target
-# Script Version: 0.6.0
+# Script Version: 0.7.0
 # License: Part of the MetaCG project. Licensed under BSD 3 clause license. See LICENSE.txt file at
 # https://github.com/tudasc/metacg/LICENSE.txt
 #
@@ -142,6 +142,9 @@ def parseArgs():
                         help="The time in seconds cg collector is allowed to run before being terminated", default=120)
     parser.add_argument('-m', '--cgmerge', metavar='<path/bin>', type=str, default="cgmerge",
                         help='the path to the cgmerge tool', required=False)
+    parser.add_argument('--merge-args', metavar="<list>", default="", type=str, required=False,
+                        help='pipe args to cgmerge, e.g. --merge-args="--merge-policy name-and-origin" '
+                             '(use "=", as the value starts with a dash)')
     parser.add_argument('-e', '--collector-args', metavar="<list>", default="", help='pipe args to clang extra-arg',
                         type=str,
                         required=False)
@@ -275,7 +278,9 @@ def main():
         print(f"Merging collected cgs into {parserObject.output}")
         environment=os.environ.copy()
         environment["OMP_NUM_THREADS"]=str(parserObject.jobs)
-        subprocess.run([parserObject.cgmerge, parserObject.output] + createdMGCs,stdout=outStream,stderr=errStream, env=environment)
+        # options go before the positional output and input files
+        mergeArguments: list[str] = shlex.split(parserObject.merge_args)
+        subprocess.run([parserObject.cgmerge] + mergeArguments + [parserObject.output] + createdMGCs,stdout=outStream,stderr=errStream, env=environment)
 
 
 if __name__ == '__main__':
