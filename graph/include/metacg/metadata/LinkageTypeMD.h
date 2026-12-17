@@ -76,9 +76,12 @@ class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
       markedWeak = toMergeDerived->markedWeak;
     }
 
-    assert(externallyVisible==toMergeDerived->externallyVisible && "Both nodes need to have identical visibility");
+
     //Both should be identical, fallback to the lower visibility of the two
     //This marks the node as TU local, meaning it will not be a valid merge target for future merges anymore
+    if (!externallyVisible==toMergeDerived->externallyVisible) {
+      MCGLogger::logWarnUnique( "Found merge of two nodes with differing visibilities\n Consider using a stronger merge policy");
+    }
     externallyVisible &= toMergeDerived->externallyVisible;
   }
 
