@@ -61,18 +61,24 @@ class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
             {"externallyVisible", externallyVisible}};
   }
 
+
   void merge(const MetaData& toMerge, std::optional<MergeAction> action, const GraphMapping&) final {
     if (std::strcmp(toMerge.getKey(), getKey()) != 0) {
       MCGLogger::logError("The MetaData which was tried to merge with LinkageTypeMD was of a different MetaData type");
       abort();
     }
     const auto* toMergeDerived = static_cast<const LinkageTypeMD*>(&toMerge);
+    //extern, static and inline can be annotated on any declaration but spread to all declarations
     markedExtern |= toMergeDerived->markedExtern;
     markedStatic |= toMergeDerived->markedStatic;
     markedInline |= toMergeDerived->markedInline;
     if (action && action->replace) {
       markedWeak = toMergeDerived->markedWeak;
     }
+
+    assert(externallyVisible==toMergeDerived->externallyVisible && "Both nodes need to have identical visibility");
+    //Both should be identical, fallback to the lower visibility of the two
+    //This marks the node as TU local, meaning it will not be a valid merge target for future merges anymore
     externallyVisible &= toMergeDerived->externallyVisible;
   }
 
