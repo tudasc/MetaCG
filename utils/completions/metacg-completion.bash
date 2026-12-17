@@ -50,6 +50,7 @@ _metacg_completion() {
 # Bash calls _metacg_completion whenever completion is requested
 complete -F _metacg_completion cgcollector2
 complete -F _metacg_completion cgdiff
+complete -F _metacg_completion cgmerge2
 complete -F _metacg_completion cgformat
 complete -F _metacg_completion cgtodot
 complete -F _metacg_completion TargetCollector.py

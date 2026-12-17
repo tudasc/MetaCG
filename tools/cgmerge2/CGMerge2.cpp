@@ -6,6 +6,9 @@
 
 #include "metacg/config.h"
 
+#include "Completion.h"
+#include "CompletionCxxopts.h"
+
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -54,9 +57,6 @@ static std::unique_ptr<MergePolicy> createMergePolicy(const std::string& name) {
 }
 
 int main(int argc, char** argv) {
-  MCGLogger::logInfo("Running metacg::CGMerge2 (version {}.{})\nGit revision: {}", MetaCG_VERSION_MAJOR,
-                     MetaCG_VERSION_MINOR, MetaCG_GIT_SHA);
-
   cxxopts::Options options("cgmerge2", "Merges multiple MetaCG call graphs into a single call graph.");
   options.positional_help("<outfile> <infile1> <infile2> ...");
   // clang-format off
@@ -70,6 +70,16 @@ int main(int argc, char** argv) {
     ("inputs", "Input call graph files", cxxopts::value<std::vector<std::string>>())
   ;
   // clang-format on
+
+  // Answer shell completion requests before anything is logged, since the candidates are read from stdout
+  if (const auto rc = metacg::completion::handleCompletion(argc, argv, [&](std::string_view partial) {
+        metacg::completion::completeCXXOptsOptions(partial, options);
+      })) {
+    return *rc;
+  }
+
+  MCGLogger::logInfo("Running metacg::CGMerge2 (version {}.{})\nGit revision: {}", MetaCG_VERSION_MAJOR,
+                     MetaCG_VERSION_MINOR, MetaCG_GIT_SHA);
 
   options.parse_positional({"output", "inputs"});
 
