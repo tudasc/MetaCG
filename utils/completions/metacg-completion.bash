@@ -48,10 +48,10 @@ _metacg_completion() {
 
 # Register the completion function
 # Bash calls _metacg_completion whenever completion is requested
-complete -F _metacg_completion cgcollector2
-complete -F _metacg_completion cgdiff
-complete -F _metacg_completion cgmerge2
-complete -F _metacg_completion cgformat
-complete -F _metacg_completion cgtodot
-complete -F _metacg_completion TargetCollector.py
-complete -F _metacg_completion metacg-config
+complete -o bashdefault -o default -F _metacg_completion cgcollector2
+complete -o bashdefault -o default -F _metacg_completion cgdiff
+complete -o bashdefault -o default -F _metacg_completion cgmerge2
+complete -o bashdefault -o default -F _metacg_completion cgformat
+complete -o bashdefault -o default -F _metacg_completion cgtodot
+complete -o bashdefault -o default -F _metacg_completion TargetCollector.py
+complete -o bashdefault -o default -F _metacg_completion metacg-config

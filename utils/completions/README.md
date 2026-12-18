@@ -69,5 +69,5 @@ A Bash completion script is provided in this directory.
 To enable completions for the current shell session, source the script:
 
 ```bash
-source path/to/metacg_completion.bash
+source path/to/metacg-completion.bash
 ```
