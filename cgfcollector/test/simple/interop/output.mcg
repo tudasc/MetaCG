@@ -7,14 +7,14 @@
                 "functionName": "_QQmain",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": ".../simple/interop/main.f90"
             },
             "1": {
                 "callees": {},
                 "functionName": "add",
                 "hasBody": false,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": null
             }
         }
     },

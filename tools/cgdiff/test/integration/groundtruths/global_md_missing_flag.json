@@ -1,0 +1,11 @@
+{
+    "cgA": "input/cgA_global_md.mcg",
+    "cgB": "input/cgC_no_global_md.mcg",
+    "ignoring": [
+        "global-metadata"
+    ],
+    "diff": {
+        "nodeDiffs": {},
+        "globalMetaDiff": {}
+    }
+}

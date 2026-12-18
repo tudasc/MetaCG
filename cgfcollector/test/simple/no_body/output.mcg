@@ -7,35 +7,35 @@
                 "functionName": "_QQmain",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": ".../simple/no_body/main.f90"
             },
             "1": {
                 "callees": {},
                 "functionName": "print_stuff_",
                 "hasBody": false,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": null
             },
             "2": {
                 "callees": { "1": {} },
                 "functionName": "_QFPprint_stars",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": ".../simple/no_body/main.f90"
             },
             "3": {
                 "callees": {},
                 "functionName": "print_stuff2_",
                 "hasBody": false,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": null
             },
             "4": {
                 "callees": {},
                 "functionName": "_QFPsubsub",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": ".../simple/no_body/main.f90"
             }
         }
     },

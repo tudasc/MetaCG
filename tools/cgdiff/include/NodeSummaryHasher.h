@@ -27,6 +27,9 @@ class NodeSummaryHasher {
     if (!hasFlag(mode, ignoreBody)) {
       hash_combine(seed, ns.hasBody);
     }
+    if (!hasFlag(mode, ignoreOrigin)) {
+      hash_combine(seed, ns.origin);
+    }
     if (!hasFlag(mode, ignoreEdges)) {
       // callees is unordered_set<string>
       for (const auto& callee : ns.callees) {

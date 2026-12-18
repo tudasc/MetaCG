@@ -9,6 +9,7 @@
 #include "Diff.h"
 #include "NodeSummary.h"
 #include "nlohmann/json_fwd.hpp"
+#include <optional>
 #include <string>
 
 struct NodeDiff : metacg::Diff {
@@ -35,6 +36,10 @@ struct NodeDiff : metacg::Diff {
   std::vector<EdgeDiff> edgeDiffs;
   std::unordered_set<std::string> metadataOnlyInA;
   std::unordered_set<std::string> metadataOnlyInB;
+  // Only emitted if the origins differ, to keep the output of other diffs unchanged
+  bool originDiffers = false;
+  std::optional<std::string> originA;
+  std::optional<std::string> originB;
 
   /**
    * Factory function for a node that exists only in the first graph (A).
@@ -68,6 +73,11 @@ struct NodeDiff : metacg::Diff {
     inner["in"] = in.empty() ? "both" : in;
     inner["metadataOnlyInA"] = metadataOnlyInA;
     inner["metadataOnlyInB"] = metadataOnlyInB;
+
+    if (originDiffers) {
+      inner["originA"] = originA ? nlohmann::ordered_json(*originA) : nlohmann::ordered_json(nullptr);
+      inner["originB"] = originB ? nlohmann::ordered_json(*originB) : nlohmann::ordered_json(nullptr);
+    }
 
     if (!edgeDiffs.empty()) {
       nlohmann::ordered_json edgesJson = nlohmann::ordered_json::object();

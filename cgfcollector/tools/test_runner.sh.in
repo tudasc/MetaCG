@@ -110,6 +110,15 @@ function run_single_test()
         }
     fi
 
+    # The collector emits absolute origins. Replace the machine-specific part up to the test case directory with "...",
+    # so they match the environment-agnostic ground truths (e.g. ".../multi/use/main.f90").
+    local origin_prefix_to_replace="${test_case_dir#/}"
+    origin_prefix_to_replace="${origin_prefix_to_replace%/}"
+    @CGFCOLLECTOR_CGFORMAT_BIN@ --apply --origin_prefix="..." --origin_prefix_to_replace="$origin_prefix_to_replace" "$actual_output" || {
+        echo "Failed: could not normalize origins with cgformat"
+        return 1
+    }
+
     if @CGFCOLLECTOR_CGDIFF_BIN@ "$expected_output" "$actual_output"; then
         echo "Passed"
         return 0

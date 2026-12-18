@@ -1,0 +1,14 @@
+{
+    "cgA": "input/cgA_global_md.mcg",
+    "cgB": "input/cgC_no_global_md.mcg",
+    "ignoring": [],
+    "diff": {
+        "nodeDiffs": {},
+        "globalMetaDiff": {
+            "entryFunction": {
+                "aValue": "{\"function\":\"thisIsMain\"}",
+                "bValue": ""
+            }
+        }
+    }
+}

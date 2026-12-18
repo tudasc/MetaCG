@@ -25,6 +25,9 @@ struct NodeSummaryComparator {
     if (!hasFlag(mode, ignoreBody)) {
       comparison &= a.hasBody == b.hasBody;
     }
+    if (!hasFlag(mode, ignoreOrigin)) {
+      comparison &= a.origin == b.origin;
+    }
     if (!hasFlag(mode, ignoreEdges)) {
       comparison &= a.callees == b.callees;
     }

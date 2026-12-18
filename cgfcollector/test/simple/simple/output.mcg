@@ -7,14 +7,14 @@
                 "functionName": "_QFPprint_stars",
                 "hasBody": true,
                 "meta": {},
-                "origin": "input.f90"
+                "origin": ".../simple/simple/input.f90"
             },
             "1": {
                 "callees": { "0": {} },
                 "functionName": "_QQmain",
                 "hasBody": true,
                 "meta": {},
-                "origin": "input.f90"
+                "origin": ".../simple/simple/input.f90"
             }
         }
     },

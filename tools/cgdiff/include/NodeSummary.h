@@ -5,6 +5,7 @@
  */
 #pragma once
 #include <metacg/Callgraph.h>
+#include <optional>
 #include <string>
 
 /**
@@ -20,15 +21,19 @@ struct NodeSummary {
 
   std::unordered_map<std::string, std::unordered_set<std::string>> edgeMetadata;  // map callee -> metadata
 
+  std::optional<std::string> origin;  // std::nullopt if the origin is unknown
+
   template <typename S>
   explicit NodeSummary(S&& name, bool hasBody, std::unordered_set<std::string> callees = {},
                        std::unordered_set<std::string> metadata = {},
-                       std::unordered_map<std::string, std::unordered_set<std::string>> edgeMetadata = {})
+                       std::unordered_map<std::string, std::unordered_set<std::string>> edgeMetadata = {},
+                       std::optional<std::string> origin = std::nullopt)
       : name(std::forward<S>(name)),
         hasBody(hasBody),
         callees(std::move(callees)),
         metadata(std::move(metadata)),
-        edgeMetadata(std::move(edgeMetadata)) {}
+        edgeMetadata(std::move(edgeMetadata)),
+        origin(std::move(origin)) {}
 };
 
 /**
@@ -42,7 +47,8 @@ enum ComparisonMode {
   ignoreMetadata = 1 << 2,
   ignoreEdgeMetadata = 1 << 3,
   ignoreGlobalMetadata = 1 << 4,
-  none = 1 << 5
+  ignoreOrigin = 1 << 5,
+  none = 1 << 6
 };
 
 /**

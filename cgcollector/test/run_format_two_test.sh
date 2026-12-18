@@ -10,8 +10,8 @@ if [ $? -eq 1 ]; then
   echo "The file seems also non-present in ../${build_dir}/cgdiff/. Aborting test. Failure! Please build CGDiff first."
   exit 1
 else
-  # fileProperties contain absolute, machine-specific origin paths, so they are not compared
-  testerExe="../../${build_dir}/tools/cgdiff/cgdiff -o $diffFile --ignore-md-key=fileProperties"
+  # fileProperties and node origins contain absolute, machine-specific paths, so they are not compared
+  testerExe="../../${build_dir}/tools/cgdiff/cgdiff -o $diffFile --ignore-md-key=fileProperties --ignore-origin"
 fi
 
 if [[ $(type -P $cgcollectorExe) ]]; then

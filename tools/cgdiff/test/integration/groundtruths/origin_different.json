@@ -1,0 +1,30 @@
+{
+    "cgA": "input/cgA_basic.mcg",
+    "cgB": "input/cgF_origin.mcg",
+    "ignoring": [],
+    "diff": {
+        "nodeDiffs": {
+            "bar": {
+                "diffType": [
+                    "differentOrigin"
+                ],
+                "in": "both",
+                "metadataOnlyInA": [],
+                "metadataOnlyInB": [],
+                "originA": "main.cpp",
+                "originB": null
+            },
+            "foo": {
+                "diffType": [
+                    "differentOrigin"
+                ],
+                "in": "both",
+                "metadataOnlyInA": [],
+                "metadataOnlyInB": [],
+                "originA": "main.cpp",
+                "originB": "foo.cpp"
+            }
+        },
+        "globalMetaDiff": {}
+    }
+}

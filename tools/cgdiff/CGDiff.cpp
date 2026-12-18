@@ -24,8 +24,8 @@ std::vector<std::unique_ptr<metacg::Diff>> compare(const metacg::Callgraph& mcgA
   using Set = std::unordered_set<NodeSummary, NodeSummaryHasher, NodeSummaryComparator>;
 
   ComparisonMode nameOnlyMode = ComparisonMode::ignoreBody | ComparisonMode::ignoreEdges |
-    ComparisonMode::ignoreMetadata | ComparisonMode::ignoreEdgeMetadata |
-    ComparisonMode::ignoreGlobalMetadata;
+                                ComparisonMode::ignoreMetadata | ComparisonMode::ignoreEdgeMetadata |
+                                ComparisonMode::ignoreGlobalMetadata | ComparisonMode::ignoreOrigin;
 
   NodeSummaryHasher nameHasher{nameOnlyMode};
   NodeSummaryComparator nameComparator{nameOnlyMode};
@@ -89,7 +89,7 @@ std::vector<std::unique_ptr<metacg::Diff>> compare(const metacg::Callgraph& mcgA
       }
 
       nodes.insert(NodeSummary(node->getFunctionName(), node->getHasBody(), std::move(calleeNames),
-                               std::move(nodeMetadata), std::move(edgeMetaData)));
+                               std::move(nodeMetadata), std::move(edgeMetaData), node->getOrigin()));
     }
 
     return nodes;
@@ -163,6 +163,7 @@ int main(int argc, const char** argv) {
 
     options.add_options()("ignore-edges", "ignore edges", cxxopts::value<bool>()->default_value("false"))(
         "ignore-hasBody", "ignore hasBody", cxxopts::value<bool>()->default_value("false"))(
+        "ignore-origin", "ignore node origin", cxxopts::value<bool>()->default_value("false"))(
         "ignore-md", "ignore node metadata", cxxopts::value<bool>()->default_value("false"))(
         "ignore-edge-md", "ignore edge metadata", cxxopts::value<bool>()->default_value("false"))(
         "ignore-global-md", "ignore global metadata", cxxopts::value<bool>()->default_value("false"))(
@@ -193,6 +194,11 @@ int main(int argc, const char** argv) {
     if (result["ignore-hasBody"].as<bool>()) {
       mode = mode | ComparisonMode::ignoreBody;
       ignoring.push_back("body");
+    }
+
+    if (result["ignore-origin"].as<bool>()) {
+      mode = mode | ComparisonMode::ignoreOrigin;
+      ignoring.push_back("origin");
     }
 
     if (result["ignore-md"].as<bool>()) {

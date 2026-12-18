@@ -7,42 +7,42 @@
                 "functionName": "_QMmodule0_5Pfunc",
                 "hasBody": true,
                 "meta": {},
-                "origin": "module0_5.f90"
+                "origin": ".../multi/deps/module0_5.f90"
             },
             "1": {
                 "callees": {},
                 "functionName": "_QMmodule2Pfunc",
                 "hasBody": true,
                 "meta": {},
-                "origin": null
+                "origin": ".../multi/deps/module2.f90"
             },
             "2": {
                 "callees": { "1": {} },
                 "functionName": "_QMmodule3Pfunc",
                 "hasBody": true,
                 "meta": {},
-                "origin": "module3.f90"
+                "origin": ".../multi/deps/module3.f90"
             },
             "3": {
                 "callees": { "0": {} },
                 "functionName": "_QMmy_modulePmy_subroutine",
                 "hasBody": true,
                 "meta": {},
-                "origin": null
+                "origin": ".../multi/deps/module.f90"
             },
             "4": {
                 "callees": {},
                 "functionName": "_QMmy_modulePsubsub",
                 "hasBody": true,
                 "meta": {},
-                "origin": "module.f90"
+                "origin": ".../multi/deps/module.f90"
             },
             "5": {
                 "callees": { "3": {} },
                 "functionName": "_QQmain",
                 "hasBody": true,
                 "meta": {},
-                "origin": "main.f90"
+                "origin": ".../multi/deps/main.f90"
             }
         }
     },

@@ -10,7 +10,7 @@
                 "functionName": "_Z3getv",
                 "hasBody": true,
                 "meta": {},
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "_Z4todov": {
                 "callees": {
@@ -23,7 +23,7 @@
                 "functionName": "_Z4todov",
                 "hasBody": true,
                 "meta": {},
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "_ZN1B3fooEv": {
                 "callees": {
@@ -39,7 +39,7 @@
                         ]
                     }
                 },
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "_ZN1BC2Ev": {
                 "callees": {
@@ -48,7 +48,7 @@
                 "functionName": "_ZN1BC2Ev",
                 "hasBody": true,
                 "meta": {},
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "_ZN1BD0Ev": {
                 "callees": {
@@ -65,7 +65,7 @@
                         ]
                     }
                 },
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "_ZN1BD2Ev": {
                 "callees": {
@@ -81,7 +81,7 @@
                         ]
                     }
                 },
-                "origin": "lib.cpp"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/lib.cpp"
             },
             "_ZN4Base3fooEv": {
                 "callees": {},
@@ -95,21 +95,21 @@
                         "overrides": []
                     }
                 },
-                "origin": "placeholder"
+                "origin": null
             },
             "_ZN4Base4testEv": {
                 "callees": {},
                 "functionName": "_ZN4Base4testEv",
                 "hasBody": true,
                 "meta": {},
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "_ZN4BaseC2Ev": {
                 "callees": {},
                 "functionName": "_ZN4BaseC2Ev",
                 "hasBody": true,
                 "meta": {},
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "_ZN4BaseD0Ev": {
                 "callees": {},
@@ -124,14 +124,14 @@
                         "overrides": []
                     }
                 },
-                "origin": "placeholder"
+                "origin": null
             },
             "_ZN4BaseD2Ev": {
                 "callees": {},
                 "functionName": "_ZN4BaseD2Ev",
                 "hasBody": true,
                 "meta": {},
-                "origin": "./A.h"
+                "origin": "/opt/metacg/mcg-local/graph/test/integration/CallgraphMerge/input/A.h"
             },
             "_ZdlPvm": {
                 "callees": {},
@@ -159,7 +159,7 @@
                 "functionName": "puts",
                 "hasBody": false,
                 "meta": {},
-                "origin": "/usr/include/stdio.h"
+                "origin": null
             }
         }
     },

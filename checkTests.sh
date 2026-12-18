@@ -50,6 +50,6 @@ done
 
 echo "Failures: $num_failures"
 
-if ((num_failurs)); then
+if ((num_failures)); then
   exit 1
 fi

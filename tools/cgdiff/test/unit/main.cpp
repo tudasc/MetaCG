@@ -3,6 +3,7 @@
 #include "NodeSummary.h"
 #include "NodeSummaryComparator.h"
 #include "NodeSummaryHasher.h"
+#include "DiffFormatter.h"
 
 using std::unordered_set;
 
@@ -248,4 +249,55 @@ TEST(NodeTest, HashIgnoreMetadata) {
     EXPECT_EQ(hasher_md(foo_md1), hasher_md(foo_md3));
     EXPECT_EQ(hasher_md(foo_md3), hasher_md(foo_md4));
 
+}
+
+TEST(NodeTest, EqualityOrigin) {
+    NodeSummaryComparator cmp(ComparisonMode::none);
+    NodeSummaryComparator cmp_origin(ComparisonMode::ignoreOrigin);
+
+    NodeSummary foo_a("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::string("a.cpp"));
+    NodeSummary foo_a2("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::string("a.cpp"));
+    NodeSummary foo_b("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::string("b.cpp"));
+    NodeSummary foo_unknown("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::nullopt);
+
+    EXPECT_TRUE(cmp(foo_a, foo_a2));
+    EXPECT_FALSE(cmp(foo_a, foo_b));
+    EXPECT_FALSE(cmp(foo_a, foo_unknown));
+
+    EXPECT_TRUE(cmp_origin(foo_a, foo_b));
+    EXPECT_TRUE(cmp_origin(foo_a, foo_unknown));
+}
+
+TEST(NodeTest, HashOrigin) {
+    NodeSummaryHasher hasher(ComparisonMode::none);
+    NodeSummaryHasher hasher_origin(ComparisonMode::ignoreOrigin);
+
+    NodeSummary foo_a("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::string("a.cpp"));
+    NodeSummary foo_a2("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::string("a.cpp"));
+    NodeSummary foo_b("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::string("b.cpp"));
+    NodeSummary foo_unknown("foo", true, unordered_set<std::string>{"bar"}, {}, {}, std::nullopt);
+
+    EXPECT_EQ(hasher(foo_a), hasher(foo_a2));
+    EXPECT_NE(hasher(foo_a), hasher(foo_b));
+    EXPECT_NE(hasher(foo_a), hasher(foo_unknown));
+
+    EXPECT_EQ(hasher_origin(foo_a), hasher_origin(foo_b));
+    EXPECT_EQ(hasher_origin(foo_a), hasher_origin(foo_unknown));
+}
+
+TEST(NodeTest, CreateNodeDiffOrigin) {
+    NodeSummary foo_a("foo", true, {}, {}, {}, std::string("a.cpp"));
+    NodeSummary foo_unknown("foo", true, {}, {}, {}, std::nullopt);
+
+    NodeDiff diff = createNodeDiff(foo_a, foo_unknown, static_cast<ComparisonMode>(0));
+    ASSERT_EQ(diff.diffType.size(), 1);
+    EXPECT_EQ(diff.diffType[0], "differentOrigin");
+
+    auto j = diff.toJson();
+    EXPECT_EQ(j["originA"], "a.cpp");
+    EXPECT_TRUE(j["originB"].is_null());
+
+    NodeDiff ignored = createNodeDiff(foo_a, foo_unknown, ComparisonMode::ignoreOrigin);
+    EXPECT_TRUE(ignored.diffType.empty());
+    EXPECT_FALSE(ignored.toJson().contains("originA"));
 }

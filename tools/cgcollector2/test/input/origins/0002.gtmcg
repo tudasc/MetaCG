@@ -1,0 +1,47 @@
+{
+    "_CG": {
+        "meta": {},
+        "nodes": {
+            "0": {
+                "callees": {},
+                "functionName": "_Z3fooi",
+                "hasBody": false,
+                "meta": {
+                    "FunctionSignatureMetadata": {
+                        "funcName": "foo",
+                        "paramTypes": [
+                            "int"
+                        ],
+                        "retType": "int",
+                        "thisType": ""
+                    }
+                },
+                "origin": null
+            },
+            "1": {
+                "callees": {
+                    "0": {}
+                },
+                "functionName": "main",
+                "hasBody": true,
+                "meta": {
+                    "FunctionSignatureMetadata": {
+                        "funcName": "main",
+                        "paramTypes": [],
+                        "retType": "int",
+                        "thisType": ""
+                    }
+                },
+                "origin": ".../input/origins/0002.cpp"
+            }
+        }
+    },
+    "_MetaCG": {
+        "generator": {
+            "name": "CGFormat",
+            "sha": "735ca6d7998388b7ab886e24c1442a7eab55f110",
+            "version": "1.0"
+        },
+        "version": "4.0"
+    }
+}

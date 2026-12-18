@@ -79,6 +79,13 @@ NodeDiff createNodeDiff(const NodeSummary& nsA, const NodeSummary& nsB, Comparis
     diff.diffType.push_back("differentBody");
   }
 
+  if (!hasFlag(mode, ignoreOrigin) && nsA.origin != nsB.origin) {
+    diff.diffType.push_back("differentOrigin");
+    diff.originDiffers = true;
+    diff.originA = nsA.origin;
+    diff.originB = nsB.origin;
+  }
+
   if (!hasFlag(mode, ignoreEdges)) {
     std::unordered_set<std::string> allCallees = nsA.callees;
     allCallees.insert(nsB.callees.begin(), nsB.callees.end());

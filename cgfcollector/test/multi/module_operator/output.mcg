@@ -7,28 +7,28 @@
         "functionName": "compare_",
         "hasBody": false,
         "meta": {},
-        "origin": "op3.f90"
+        "origin": null
       },
       "1": {
         "callees": { "2": {} },
         "functionName": "_QQmain",
         "hasBody": true,
         "meta": {},
-        "origin": "op.f90"
+        "origin": ".../multi/module_operator/op.f90"
       },
       "2": {
         "callees": { "0": {}, "3": {} },
         "functionName": "_QFPtest_compare",
         "hasBody": true,
         "meta": {},
-        "origin": "op.f90"
+        "origin": ".../multi/module_operator/op.f90"
       },
       "3": {
         "callees": {},
         "functionName": "_QMmodPless_then_integer",
         "hasBody": true,
         "meta": {},
-        "origin": "op2.f90"
+        "origin": ".../multi/module_operator/op2.f90"
       }
     }
   },

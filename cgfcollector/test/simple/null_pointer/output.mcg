@@ -7,7 +7,7 @@
         "functionName": "_QQmain",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/null_pointer/main.f90"
       }
     }
   },

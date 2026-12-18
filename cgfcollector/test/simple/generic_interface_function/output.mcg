@@ -7,21 +7,21 @@
         "functionName": "_QMmPlen_s",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function/main.f90"
       },
       "1": {
         "callees": { "0": {} },
         "functionName": "_QMmPassign_s_to_c",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function/main.f90"
       },
       "2": {
         "callees": {},
         "functionName": "_QQmain",
         "hasBody": true,
         "meta": {},
-        "origin": "main.f90"
+        "origin": ".../simple/generic_interface_function/main.f90"
       }
     }
   },

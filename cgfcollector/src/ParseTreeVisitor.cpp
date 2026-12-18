@@ -43,7 +43,8 @@ void ParseTreeVisitor::handleFuncSubStmt(const T& stmt) {
   if (const Symbol* sym = std::get<Name>(stmt.t).symbol) {
     currentProcedures.emplace_back(sym, std::vector<Procedure::DummyArg>());
     procedures.emplace_back(sym, std::vector<Procedure::DummyArg>());
-    cg->getOrInsertNode(mangleSymbol(sym, underscoring), currentFileName, false, false);
+    // The origin of a function is its definition. It is set together with hasBody (see Post(ExecutionPart)).
+    cg->getOrInsertNode(mangleSymbol(sym, underscoring), std::nullopt, false, false);
 
     MCGLogger::logDebug("Add node: {} ({}) ({})", mangleSymbol(sym, underscoring), getDetailsName(sym), fmt::ptr(sym));
   }
@@ -136,7 +137,8 @@ bool ParseTreeVisitor::Pre(const MainProgram& p) {
 
     const Symbol* currentProcedureSymbol =
         currentProcedures.emplace_back(mainProgramSymbol, std::vector<Procedure::DummyArg>()).symbol;
-    cg->getOrInsertNode(mangleSymbol(currentProcedureSymbol, underscoring), currentFileName, false, false);
+    // The origin is set together with hasBody (see Post(ExecutionPart)).
+    cg->getOrInsertNode(mangleSymbol(currentProcedureSymbol, underscoring), std::nullopt, false, false);
 
     MCGLogger::logDebug("\nIn main program: {} ({}) ({})", mangleSymbol(currentProcedureSymbol, underscoring),
                         getDetailsName(currentProcedureSymbol), fmt::ptr(currentProcedureSymbol));
@@ -177,7 +179,9 @@ void ParseTreeVisitor::Post(const ExecutionPart& e) {
     return;
   }
 
+  // The origin of a function is its definition
   node->setHasBody(true);
+  node->setOrigin(currentFileName);
 }
 
 void ParseTreeVisitor::Post(const EntryStmt& e) {
@@ -868,12 +872,13 @@ bool ParseTreeVisitor::Pre(const StmtFunctionStmt& s) {
 
   handleFuncSubStmt(s);
 
-  // hasBody flag
+  // hasBody flag and origin (the origin of a function is its definition)
   CgNode* node = cg->getFirstNode(mangleSymbol(currentProcedures.back().symbol, underscoring));
   if (!node) {
     return true;
   }
   node->setHasBody(true);
+  node->setOrigin(currentFileName);
 
   return true;
 }

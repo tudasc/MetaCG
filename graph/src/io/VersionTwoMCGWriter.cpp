@@ -71,7 +71,9 @@ void metacg::io::VersionTwoMCGWriter::downgradeV4FormatToV2Format(nlohmann::json
     if (jMeta.contains("fileProperties")) {
       auto& jFileProps = jMeta["fileProperties"];
       const auto& jNodeOrigin = jNode["origin"];
-      if ( jFileProps.contains("origin")&& !jFileProps["origin"].get<std::string>().empty()) {
+      // FileInfoMD potentiall serializes the origin optional as null, so check the type before reading the string.
+      if (jFileProps.contains("origin") && !jFileProps["origin"].is_null() && jFileProps["origin"].is_string() &&
+          !jFileProps["origin"].get<std::string>().empty()) {
         // An origin already stored in the metadata (e.g. by cgcollector2) is kept.
         // Warn if it disagrees with the node origin.
         if (!jNodeOrigin.is_null() && jNodeOrigin != jFileProps["origin"]) {
