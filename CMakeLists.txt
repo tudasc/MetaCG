@@ -101,11 +101,11 @@ if(METACG_BUILD_GRAPH_TOOLS)
 
     option(
       CAGE_USE_METAVIRT
-      ON
       "Rely on metavirt for virtual call handling"
+      ON
     )
 
-    if(${CAGE_USE_METAVIRT})
+    if(CAGE_USE_METAVIRT)
       include(metavirt)
     endif()
 
