@@ -28,7 +28,7 @@ echo "Running integration test for TargetCollector script"
 
 echo "{}" > src/wholeProgramCG-${CI_CONCURRENT_ID}.ipcg
 test_command=(python3 ../../../../utils/TargetCollector.py \
-     -a=".." \
+     -s . \
      -g=both \
      -b=build-${CI_CONCURRENT_ID} \
      -c="$PWD"/../../../../"${build_dir}"/cgcollector/tools/cgcollector \
