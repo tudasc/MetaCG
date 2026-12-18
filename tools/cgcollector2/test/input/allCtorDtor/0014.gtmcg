@@ -1,0 +1,326 @@
+{
+    "_CG": {
+        "_Z4sinki": {
+            "callees": [],
+            "callers": [
+                "_ZN4BaseC1Ei",
+                "_ZN4BaseC2Ei"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN10InheritingCI14BaseEi": {
+            "callees": [
+                "_ZN4BaseC1Ei",
+                "_ZN4BaseC2Ei"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN10InheritingCI24BaseEi": {
+            "callees": [
+                "_ZN4BaseC1Ei",
+                "_ZN4BaseC2Ei"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN10InheritingD1Ev": {
+            "callees": [
+                "_ZN4BaseD1Ev",
+                "_ZN4BaseD2Ev"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN10InheritingD2Ev": {
+            "callees": [
+                "_ZN4BaseD1Ev",
+                "_ZN4BaseD2Ev"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN4BaseC1Ei": {
+            "callees": [
+                "_Z4sinki"
+            ],
+            "callers": [
+                "_ZN10InheritingCI14BaseEi",
+                "_ZN10InheritingCI24BaseEi",
+                "_ZN8ExplicitC1Ei",
+                "_ZN8ExplicitC2Ei"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 1
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN4BaseC2Ei": {
+            "callees": [
+                "_Z4sinki"
+            ],
+            "callers": [
+                "_ZN10InheritingCI14BaseEi",
+                "_ZN10InheritingCI24BaseEi",
+                "_ZN8ExplicitC1Ei",
+                "_ZN8ExplicitC2Ei"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 1
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN4BaseD1Ev": {
+            "callees": [],
+            "callers": [
+                "_ZN10InheritingD1Ev",
+                "_ZN10InheritingD2Ev",
+                "_ZN8ExplicitD1Ev",
+                "_ZN8ExplicitD2Ev"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN4BaseD2Ev": {
+            "callees": [],
+            "callers": [
+                "_ZN10InheritingD1Ev",
+                "_ZN10InheritingD2Ev",
+                "_ZN8ExplicitD1Ev",
+                "_ZN8ExplicitD2Ev"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN8ExplicitC1Ei": {
+            "callees": [
+                "_ZN4BaseC1Ei",
+                "_ZN4BaseC2Ei"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN8ExplicitC2Ei": {
+            "callees": [
+                "_ZN4BaseC1Ei",
+                "_ZN4BaseC2Ei"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN8ExplicitD1Ev": {
+            "callees": [
+                "_ZN4BaseD1Ev",
+                "_ZN4BaseD2Ev"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "_ZN8ExplicitD2Ev": {
+            "callees": [
+                "_ZN4BaseD1Ev",
+                "_ZN4BaseD2Ev"
+            ],
+            "callers": [
+                "main"
+            ],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 0
+            },
+            "overriddenBy": [],
+            "overrides": []
+        },
+        "main": {
+            "callees": [
+                "_ZN10InheritingCI14BaseEi",
+                "_ZN10InheritingCI24BaseEi",
+                "_ZN10InheritingD1Ev",
+                "_ZN10InheritingD2Ev",
+                "_ZN8ExplicitC1Ei",
+                "_ZN8ExplicitC2Ei",
+                "_ZN8ExplicitD1Ev",
+                "_ZN8ExplicitD2Ev"
+            ],
+            "callers": [],
+            "doesOverride": false,
+            "hasBody": true,
+            "isVirtual": false,
+            "meta": {
+                "fileProperties": {
+                    "lineNumber": 0,
+                    "origin": "/opt/metacg/tools/cgcollector2/test/input/allCtorDtor/0014.cpp",
+                    "systemInclude": false
+                },
+                "numStatements": 3
+            },
+            "overriddenBy": [],
+            "overrides": []
+        }
+    },
+    "_MetaCG": {
+        "generator": {
+            "name": "CGCollector",
+            "sha": "5ad9a8bc7736e9709ea8c62aa80d30a6a1339459",
+            "version": "1.0"
+        },
+        "version": "2.0"
+    }
+}

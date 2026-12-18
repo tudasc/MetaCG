@@ -106,3 +106,14 @@ install(
   FILE_SET HEADERS
   DESTINATION include/
 )
+
+# Merge policy plugin for cgmerge2 that additionally matches nodes by cgc2's function signature metadata
+add_library(cgcollector2-merge-policy SHARED src/cgmerge2Plugin/MergeByNameAndSignature.cpp)
+default_compile_options(cgcollector2-merge-policy)
+target_link_libraries(cgcollector2-merge-policy PRIVATE cgmerge2-plugin-interface cgcollector2-metadata)
+
+install(
+  TARGETS cgcollector2-merge-policy
+  EXPORT ${TARGETS_EXPORT_NAME}
+  LIBRARY DESTINATION lib
+)

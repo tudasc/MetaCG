@@ -14,14 +14,14 @@
 namespace metacg {
 
 /**
- * Whether a function is marked with the extern, static and/or inline specifier in the source code.
- * A function counts as marked if any of its declarations carries the specifier.
- * Only written specifiers are recorded: a function that is implicitly inline (e.g. a constexpr function or a member
- * function defined in its class) is not marked inline, and extern "C" does not mark a function extern.
- * Static member functions are not marked static, as the keyword does not give them internal linkage.
+ * This Metadata collects linkage information of a function.
+ * It stores whether a function is marked with the extern, static and/or inline specifier in the source code.
+ * Implicits inline and extern "C" are not stored
+ * Static member functions are not marked static, as it does not affect linkage
  *
- * Serialized as {"markedExtern": <bool>, "markedStatic": <bool>, "markedInline": <bool>}.
- * Merging keeps a specifier if either side is marked with it, as every translation unit sees only its own declarations.
+ * It also stores external visibility, as internal functions are not valid targets for the linkers resolution step
+ *
+ * Lastly, it stores whether the function is a weak symbol, as a linker will overwrite the function
  */
 class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
  public:
@@ -29,8 +29,12 @@ class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
 
   LinkageTypeMD() = default;
 
-  LinkageTypeMD(bool markedExtern, bool markedStatic, bool markedInline)
-      : markedExtern(markedExtern), markedStatic(markedStatic), markedInline(markedInline) {}
+  LinkageTypeMD(bool markedExtern, bool markedStatic, bool markedInline, bool markedWeak, bool externallyVisible)
+      : markedExtern(markedExtern),
+        markedStatic(markedStatic),
+        markedInline(markedInline),
+        markedWeak(markedWeak),
+        externallyVisible(externallyVisible) {}
 
   explicit LinkageTypeMD(const nlohmann::json& j, StrToNodeMapping&) {
     MCGLogger::logTrace("LinkageTypeMD from json");
@@ -41,6 +45,8 @@ class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
     markedExtern = j.value("markedExtern", false);
     markedStatic = j.value("markedStatic", false);
     markedInline = j.value("markedInline", false);
+    markedWeak = j.value("markedWeak", false);
+    externallyVisible = j.value("externallyVisible", false);
   }
 
   LinkageTypeMD(const LinkageTypeMD& other) = default;
@@ -48,18 +54,35 @@ class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
   const char* getKey() const final { return key; }
 
   nlohmann::json toJson(NodeToStrMapping&) const final {
-    return {{"markedExtern", markedExtern}, {"markedStatic", markedStatic}, {"markedInline", markedInline}};
+    return {{"markedExtern", markedExtern},
+            {"markedStatic", markedStatic},
+            {"markedInline", markedInline},
+            {"markedWeak", markedWeak},
+            {"externallyVisible", externallyVisible}};
   }
 
-  void merge(const MetaData& toMerge, std::optional<MergeAction>, const GraphMapping&) final {
+
+  void merge(const MetaData& toMerge, std::optional<MergeAction> action, const GraphMapping&) final {
     if (std::strcmp(toMerge.getKey(), getKey()) != 0) {
       MCGLogger::logError("The MetaData which was tried to merge with LinkageTypeMD was of a different MetaData type");
       abort();
     }
     const auto* toMergeDerived = static_cast<const LinkageTypeMD*>(&toMerge);
+    //extern, static and inline can be annotated on any declaration but spread to all declarations
     markedExtern |= toMergeDerived->markedExtern;
     markedStatic |= toMergeDerived->markedStatic;
     markedInline |= toMergeDerived->markedInline;
+    if (action && action->replace) {
+      markedWeak = toMergeDerived->markedWeak;
+    }
+
+
+    //Both should be identical, fallback to the lower visibility of the two
+    //This marks the node as TU local, meaning it will not be a valid merge target for future merges anymore
+    if (!externallyVisible==toMergeDerived->externallyVisible) {
+      MCGLogger::logWarnUnique( "Found merge of two nodes with differing visibilities\n Consider using a stronger merge policy");
+    }
+    externallyVisible &= toMergeDerived->externallyVisible;
   }
 
   std::unique_ptr<MetaData> clone() const final { return std::make_unique<LinkageTypeMD>(*this); }
@@ -69,6 +92,8 @@ class LinkageTypeMD : public MetaData::Registrar<LinkageTypeMD> {
   bool markedExtern{false};
   bool markedStatic{false};
   bool markedInline{false};
+  bool markedWeak{false};
+  bool externallyVisible{false};
 };
 
 }  // namespace metacg

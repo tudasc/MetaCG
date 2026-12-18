@@ -69,9 +69,8 @@ class AllAliasMetadata : public metacg::MetaData::Registrar<AllAliasMetadata> {
 
     //At this point the metadata should be merged so that the AllAliasMetadata contains all
     // signatures that are possibly used by the node, this metadata is attached to
-    //Fixme: converting this to actual edges is not yet possible... I think?
-    // We could hack this together, by adding another datamember containing the ids of the functions of interest
-    // I decided to wait for more advanced metadata merge strategies, similar to global loopdepth
+    // The edges to these functions are added once the whole program is merged, by the post-processing of the
+    // cgmerge2 plugin in libcgcollector2-merge-policy.so (MergeByNameAndSignature)
 
   }
 
