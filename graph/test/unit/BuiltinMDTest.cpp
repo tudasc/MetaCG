@@ -212,43 +212,107 @@ TEST(BuiltinMDTest, LinkageTypeMDRoundtrip) {
   NoStrMapping strMapping;
   NoNodeMapping nodeMapping;
 
-  const json j{{"markedExtern", false}, {"markedStatic", true}, {"markedInline", true}};
+  const json j{{"markedExtern", false},
+               {"markedStatic", true},
+               {"markedInline", true},
+               {"markedWeak", false},
+               {"externallyVisible", false}};
   LinkageTypeMD md(j, strMapping);
   EXPECT_FALSE(md.markedExtern);
   EXPECT_TRUE(md.markedStatic);
   EXPECT_TRUE(md.markedInline);
+  EXPECT_FALSE(md.markedWeak);
+  EXPECT_FALSE(md.externallyVisible);
   EXPECT_EQ(md.toJson(nodeMapping), j);
 
-  LinkageTypeMD empty;
-  EXPECT_EQ(empty.toJson(nodeMapping),
-            (json{{"markedExtern", false}, {"markedStatic", false}, {"markedInline", false}}));
+  const json weakVisible{{"markedExtern", true},
+                         {"markedStatic", false},
+                         {"markedInline", false},
+                         {"markedWeak", true},
+                         {"externallyVisible", true}};
+  LinkageTypeMD weakVisibleMd(weakVisible, strMapping);
+  EXPECT_TRUE(weakVisibleMd.markedWeak);
+  EXPECT_TRUE(weakVisibleMd.externallyVisible);
+  EXPECT_EQ(weakVisibleMd.toJson(nodeMapping), weakVisible);
 
-  // Missing fields default to unmarked
+  LinkageTypeMD empty;
+  EXPECT_EQ(empty.toJson(nodeMapping), (json{{"markedExtern", false},
+                                             {"markedStatic", false},
+                                             {"markedInline", false},
+                                             {"markedWeak", false},
+                                             {"externallyVisible", false}}));
+
+  // Missing fields default to false
   LinkageTypeMD partial(json{{"markedExtern", true}}, strMapping);
   EXPECT_TRUE(partial.markedExtern);
   EXPECT_FALSE(partial.markedStatic);
   EXPECT_FALSE(partial.markedInline);
+  EXPECT_FALSE(partial.markedWeak);
+  EXPECT_FALSE(partial.externallyVisible);
 }
 
 TEST(BuiltinMDTest, LinkageTypeMDIsRegistered) {
   NoStrMapping strMapping;
   NoNodeMapping nodeMapping;
-  const json j{{"markedExtern", true}, {"markedStatic", false}, {"markedInline", true}};
+  const json j{{"markedExtern", true},
+               {"markedStatic", false},
+               {"markedInline", true},
+               {"markedWeak", true},
+               {"externallyVisible", true}};
   auto md = MetaData::create<>(LinkageTypeMD::key, j, strMapping);
   ASSERT_NE(md, nullptr);
   EXPECT_EQ(md->toJson(nodeMapping), j);
 }
 
 TEST(BuiltinMDTest, LinkageTypeMDMergeKeepsMarkedSpecifiers) {
-  LinkageTypeMD a(true, false, false);
-  const LinkageTypeMD b(false, false, true);
+  LinkageTypeMD a(true, false, false, false, true);
+  const LinkageTypeMD b(false, false, true, false, true);
 
   a.merge(b, std::nullopt, {});
   EXPECT_TRUE(a.markedExtern);
   EXPECT_FALSE(a.markedStatic);
   EXPECT_TRUE(a.markedInline);
+  EXPECT_TRUE(a.externallyVisible);
   // The merged-in metadata is not changed
   EXPECT_FALSE(b.markedExtern);
+}
+
+TEST(BuiltinMDTest, LinkageTypeMDMergeExternallyVisibleOnlyIfBothAre) {
+  LinkageTypeMD visible(false, false, false, false, true);
+  visible.merge(LinkageTypeMD(false, false, false, false, false), std::nullopt, {});
+  EXPECT_FALSE(visible.externallyVisible);
+
+  LinkageTypeMD local(false, false, false, false, false);
+  local.merge(LinkageTypeMD(false, false, false, false, true), std::nullopt, {});
+  EXPECT_FALSE(local.externallyVisible);
+}
+
+TEST(BuiltinMDTest, LinkageTypeMDMergeWeakFollowsKeptNode) {
+  const LinkageTypeMD weak(false, false, false, true, true);
+  const LinkageTypeMD strong(false, false, false, false, true);
+
+  // The source replaces the target: take the source's value
+  LinkageTypeMD replacedWeak = weak;
+  replacedWeak.merge(strong, MergeAction(0, true), {});
+  EXPECT_FALSE(replacedWeak.markedWeak);
+
+  LinkageTypeMD replacedStrong = strong;
+  replacedStrong.merge(weak, MergeAction(0, true), {});
+  EXPECT_TRUE(replacedStrong.markedWeak);
+
+  // The target is kept: keep the own value
+  LinkageTypeMD keptStrong = strong;
+  keptStrong.merge(weak, MergeAction(0, false), {});
+  EXPECT_FALSE(keptStrong.markedWeak);
+
+  LinkageTypeMD keptWeak = weak;
+  keptWeak.merge(strong, MergeAction(0, false), {});
+  EXPECT_TRUE(keptWeak.markedWeak);
+
+  // Without a merge action, the own value is kept
+  LinkageTypeMD noAction = weak;
+  noAction.merge(strong, std::nullopt, {});
+  EXPECT_TRUE(noAction.markedWeak);
 }
 
 }  // namespace
