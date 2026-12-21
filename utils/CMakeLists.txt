@@ -1,4 +1,4 @@
 add_subdirectory(completions)
 add_subdirectory(config)
 
-install(PROGRAMS extract_metacg DESTINATION bin)
+install(PROGRAMS extract_metacg TargetCollector.py DESTINATION bin)
