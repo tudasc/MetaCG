@@ -52,6 +52,11 @@ void metacg::completion::completeLLVMOptions(std::string_view partial, llvm::cl:
 
     auto* option = it->second;
 
+    // Flags that do not accept a value, e.g., the entries of an unnamed enum list, have nothing to complete
+    if (option->getValueExpectedFlag() == llvm::cl::ValueDisallowed) {
+      return;
+    }
+
     if ((singleDash && optionName.size() != 1) || (doubleDash && optionName.size() == 1)) {
       return;
     }
@@ -89,7 +94,7 @@ void metacg::completion::completeLLVMOptions(std::string_view partial, llvm::cl:
     if (startswith_shim(optionName, prefix)) {
       llvm::outs() << optionPrefix << optionName;
 
-      if (!getOptionValues(*option).empty()) {
+      if (option->getValueExpectedFlag() == llvm::cl::ValueRequired) {
         llvm::outs() << "=";
       }
 
