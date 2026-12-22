@@ -57,20 +57,41 @@ def specifiesSourceDirectory(cmakeArguments: list[str]) -> bool:
             skipNext = True
     return False
 
-def generateAPI(buildDirectory: str, cmakeArgs:str, outStream: int | None, errStream: int | None) -> None:
+def generateAPI(buildDirectory: str, sourceDirectory: str | None, cmakeArgs: str,
+                outStream: int | None, errStream: int | None) -> None:
+    userCmakeArguments: list[str] = shlex.split(cmakeArgs)
+    sourceInCmakeArguments: bool = specifiesSourceDirectory(userCmakeArguments)
+    if sourceDirectory is not None and sourceInCmakeArguments:
+        print("A source directory is given both via --source-directory and in --cmake-args, please give only one")
+        exit(1)
+
+    # cmake is run from the current working directory, so relative paths in the cmake arguments
+    # are resolved the same way as the paths given to this script
+    cmake_command: list[str] = ["cmake", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
+    if sourceDirectory is not None:
+        # configure the build directory from the given source directory, it may not have been configured before
+        cmake_command += ["-S", sourceDirectory, "-B", buildDirectory] + userCmakeArguments
+    elif sourceInCmakeArguments:
+        cmake_command += ["-B", buildDirectory] + userCmakeArguments
+    elif os.path.isfile(os.path.join(buildDirectory, "CMakeCache.txt")):
+        # without a source directory, we re-run cmake on the already configured build directory
+        cmake_command += userCmakeArguments + [buildDirectory]
+    else:
+        print(f"Build directory \"{buildDirectory}\" is not configured, "
+              "pass the project's source directory with --source-directory to configure it")
+        exit(1)
+
     # cmake's API communicates over files and directories,
-    # create the request
+    # create the request before running cmake, so it generates the answers
     os.makedirs(buildDirectory + "/.cmake/api/v1/query/", exist_ok=True)
     open(buildDirectory + "/.cmake/api/v1/query/codemodel-v2", "a").close()
-    # run cmake to generate the answers
     # we might need to pass additional parameters to cmake to match the original compile
-    # if no source directory is given, we re-run cmake on the already configured build directory
-    userCmakeArguments: list[str] = shlex.split(cmakeArgs)
-    cmake_command: list[str] = ["cmake", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"] + userCmakeArguments
-    if not specifiesSourceDirectory(userCmakeArguments):
-        cmake_command.append(".")
-    print("cd " + buildDirectory + " && " + shlex.join(cmake_command))
-    subprocess.run(cmake_command, cwd=buildDirectory,stdout=outStream,stderr=errStream)
+    print(shlex.join(cmake_command))
+    result = subprocess.run(cmake_command, stdout=outStream, stderr=errStream)
+    if result.returncode != 0:
+        hint: str = "" if errStream is None else ", rerun with -v to see its error output"
+        print(f"cmake failed with exit code {result.returncode}{hint}")
+        exit(1)
 
 def loadTargetDescription(cmakeJsonTarget: Json, buildDirectory:str) -> Json:
     with open(buildDirectory + "/.cmake/api/v1/reply/" + cmakeJsonTarget["jsonFile"], 'r') as targetDescription:
@@ -104,7 +125,12 @@ def getAllTargets(buildDirectory:str) -> tuple[list[Json],str]:
 
     # Find the most up-to-date reply
     reply_dir: pathlib.Path = pathlib.Path(buildDirectory + "/.cmake/api/v1/reply")
-    index_path: pathlib.Path = max(reply_dir.glob("index-*.json"))
+    index_files: list[pathlib.Path] = list(reply_dir.glob("index-*.json"))
+    if not index_files:
+        print(f"No cmake file API reply found in \"{buildDirectory}\", "
+              "generate it first with -g api or -g both")
+        exit(1)
+    index_path: pathlib.Path = max(index_files)
 
     with index_path.open() as f:
         index = json.load(f)
@@ -132,15 +158,18 @@ def parseArgs():
                         choices=["api", "graph", "both"], default="both")
     parser.add_argument('-b', '--build-directory', type=str, metavar="<path>", default=".",
                         help="The path to the cmake-build root folder", required=False)
+    parser.add_argument('-s', '--source-directory', type=str, metavar="<path>", default=None,
+                        help="The path to the project's source folder, needed if the build folder is not configured yet",
+                        required=False)
     parser.add_argument('-c', '--cgcollector', metavar='<path/bin>', type=str, help='the path to the cgcollector tool',
-                        default="cgcollector",
+                        default="cgcollector2",
                         required=False)
     parser.add_argument('-j', '--jobs', metavar='<int>',
                         help='number of parallel cgcollectors allowed to run',
                         required=False, type=int, default=1)
     parser.add_argument('-w', '--wallclock-timeout', metavar="<int>", type=int,
                         help="The time in seconds cg collector is allowed to run before being terminated", default=120)
-    parser.add_argument('-m', '--cgmerge', metavar='<path/bin>', type=str, default="cgmerge",
+    parser.add_argument('-m', '--cgmerge', metavar='<path/bin>', type=str, default="cgmerge2",
                         help='the path to the cgmerge tool', required=False)
     parser.add_argument('--merge-args', metavar="<list>", default="", type=str, required=False,
                         help='pipe args to cgmerge, e.g. --merge-args="--merge-policy name-and-origin" '
@@ -195,13 +224,13 @@ def main():
 
     if parserObject.list_targets:
         if parserObject.generate in ['api', 'both']:
-            generateAPI(parserObject.build_directory,parserObject.cmake_args,outStream,errStream)
+            generateAPI(parserObject.build_directory,parserObject.source_directory,parserObject.cmake_args,outStream,errStream)
         print([t["name"] for t in getAllTargets(parserObject.build_directory)[0]])
         exit()
 
     # if we want to generate a new api query file (or do both)
     if parserObject.generate in ['api', 'both']:
-        generateAPI(parserObject.build_directory,parserObject.cmake_args,outStream,errStream)
+        generateAPI(parserObject.build_directory,parserObject.source_directory,parserObject.cmake_args,outStream,errStream)
     # if we want to generate a graph for the target
     if parserObject.generate in ['graph', 'both']:
         [allCmakeTargets, sourceRoot] = getAllTargets(parserObject.build_directory)
