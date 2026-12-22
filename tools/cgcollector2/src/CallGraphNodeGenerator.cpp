@@ -315,6 +315,9 @@ bool CallGraphNodeGenerator::traverseUninstantiatedExpr(clang::Expr* E) {
 
 bool CallGraphNodeGenerator::shouldIncludeFunction(const Decl* D) const {
   assert(D);
+  if (isa<CXXDeductionGuideDecl>(D)) {
+      return false;  // CTAD-only, never emitted, cannot be mangled
+  }
   // NOTE: It could make sense to check here that only FunctionDecls are included. Right now this function also returns
   // true for VarDecls/ParmVarDecls that are called because they contain a function pointer
   if (const auto* FD = dyn_cast<FunctionDecl>(D)) {
