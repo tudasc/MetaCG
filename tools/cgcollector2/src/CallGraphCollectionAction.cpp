@@ -23,10 +23,14 @@
 #include <fstream>
 
 void CallGraphCollectorConsumer::HandleTranslationUnit(clang::ASTContext& Context) {
-  std::string dumpString;
-  llvm::raw_string_ostream llvmStringOstream(dumpString);
-  Context.getTranslationUnitDecl()->dump(llvmStringOstream);
-  metacg::MCGLogger::logTrace("\n{}\n", dumpString);
+  // The textual AST dump can be huge, so only build it if it is actually printed, and free it right afterwards
+  if (metacg::MCGLogger::instance().getConsole()->should_log(spdlog::level::trace)) {
+    std::string dumpString;
+    llvm::raw_string_ostream llvmStringOstream(dumpString);
+    Context.getTranslationUnitDecl()->dump(llvmStringOstream);
+    llvmStringOstream.flush();
+    metacg::MCGLogger::logTrace("\n{}\n", dumpString);
+  }
 
   auto& mcgm = metacg::graph::MCGManager::get();
   mcgm.resetManager();
