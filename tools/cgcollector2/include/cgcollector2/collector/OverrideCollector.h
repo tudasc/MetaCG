@@ -13,6 +13,8 @@
 
 #include <clang/AST/Mangle.h>
 
+#include <algorithm>
+
 struct OverrideCollector : public cgcollector2::Plugin {
   /**
    * Returns mangled names for all named decls, including Ctor/Dtor.
@@ -34,6 +36,11 @@ struct OverrideCollector : public cgcollector2::Plugin {
 
   virtual void computeForGraph(metacg::Callgraph* const cg) {
     for (auto& node : cg->getNodes()) {
+      if (!node->has<ASTNodeMetadata>()) {
+        // Nodes representing function pointers (--alias-model=No) have no function declaration and never override
+        // anything
+        continue;
+      }
       auto decl = node->get<ASTNodeMetadata>()->getFunctionDecl();
 
       if (auto MD = llvm::dyn_cast<clang::CXXMethodDecl>(decl); !MD || !MD->isVirtual()) {
@@ -42,27 +49,44 @@ struct OverrideCollector : public cgcollector2::Plugin {
 
       auto MD = llvm::cast<clang::CXXMethodDecl>(decl);
 
-      // multiple inheritance causes multiple entries in overriden_methods
-      // hierarchical overridden methods does not show up here
-      for (auto om : MD->overridden_methods()) {
-        for (auto& nodeName : getMangledName(om)) {
-          const auto& nodesWithMatchingName = cg->getAllNodesWithName(nodeName);
-          assert(nodesWithMatchingName.size() == 1 && "We currently only validated this for collision free names");
-          const auto omNode = cg->getNode(nodesWithMatchingName[0]);
-          if (omNode == nullptr) {
-            metacg::MCGLogger::logWarn("Node {} tries to override unknown node {} ", nodeName, om->getNameAsString());
-            continue;
-          }
-          omNode->getOrCreate<metacg::OverrideMD>().overriddenBy.push_back(node->getId());
-          node->getOrCreate<metacg::OverrideMD>().overrides.push_back(omNode->getId());
-        }
-      }
+      addOverrides(*cg, *node, MD);
     }
   }
 
   std::string getPluginName() const final { return "OverrideCollector"; }
 
   virtual ~OverrideCollector() = default;
+
+ private:
+  static void addOverrides(metacg::Callgraph& cg, metacg::CgNode& node, const clang::CXXMethodDecl* MD) {
+    // multiple inheritance causes multiple entries in overriden_methods
+    // hierarchical overridden methods does not show up here
+    for (auto om : MD->overridden_methods()) {
+      bool hasNode = false;
+      for (auto& nodeName : getMangledName(om)) {
+        const auto& nodesWithMatchingName = cg.getAllNodesWithName(nodeName);
+        assert(nodesWithMatchingName.size() <= 1 && "We currently only validated this for collision free names");
+        if (nodesWithMatchingName.empty()) {
+          continue;
+        }
+        hasNode = true;
+        const auto omNode = cg.getNode(nodesWithMatchingName[0]);
+        auto& overrides = node.getOrCreate<metacg::OverrideMD>().overrides;
+        if (std::find(overrides.begin(), overrides.end(), omNode->getId()) != overrides.end()) {
+          continue;  // Reached before through another base class
+        }
+        overrides.push_back(omNode->getId());
+        omNode->getOrCreate<metacg::OverrideMD>().overriddenBy.push_back(node.getId());
+      }
+      if (!hasNode) {
+        // Not every function is captured, e.g. implicit destructors get a node only if a call to them is found.
+        // Continue with the functions it overrides, so the override chain is not interrupted
+        metacg::MCGLogger::logDebug("{} overrides {}, which has no node", node.getFunctionName(),
+                                    om->getQualifiedNameAsString());
+        addOverrides(cg, node, om);
+      }
+    }
+  }
 };
 
 #endif  // CGCOLLECTOR2_OVERRIDECOLLECTOR_H
