@@ -10,6 +10,7 @@
 #include "cgcollector2/metadata/exported/FunctionSignatureMetadata.h"
 #include "cgcollector2/metadata/internal/ASTNodeMetadata.h"
 #include "metacg/LoggerUtil.h"
+#include "metacg/metadata/CallTypeMD.h"
 #include "metacg/metadata/OverrideMD.h"
 
 #include <clang/AST/Decl.h>
@@ -381,6 +382,45 @@ bool CallGraphNodeGenerator::VisitFunctionDecl(clang::FunctionDecl* FD) {
   return true;
 }
 
+/// Checks whether calling the method on the given object selects the function to call at runtime.
+/// This is not the case if the dynamic type of the object is known, e.g. for local variables or final classes.
+/// @param object the object the method is called on, or a pointer to it
+static bool isDispatchedVirtually(const clang::CXXMethodDecl* method, const clang::Expr* object,
+                                  const clang::ASTContext& astCtx) {
+  if (!method->isVirtual()) {
+    return false;
+  }
+  const auto* devirtualized = method->getDevirtualizedMethod(object, astCtx.getLangOpts().AppleKext);
+  // If the known target is an overrider, the edge to the statically named method does still not represent a direct call
+  return !devirtualized || devirtualized->getCanonicalDecl() != method->getCanonicalDecl();
+}
+
+/// Determines the call type of a call expression with a direct callee. For calls of virtual functions, the direct
+/// callee is only the statically named method.
+static metacg::CallType getCallType(const clang::CallExpr* E) {
+  const auto* method = dyn_cast<clang::CXXMethodDecl>(E->getDirectCallee());
+  if (!method || !method->isVirtual()) {
+    return metacg::CallType::DIRECT;
+  }
+
+  const clang::Expr* object = nullptr;
+  if (const auto* memberExpr = dyn_cast<clang::MemberExpr>(E->getCallee()->IgnoreParens())) {
+    if (memberExpr->hasQualifier()) {
+      // A qualified call, e.g. obj->Base::foo(), calls exactly the named method
+      return metacg::CallType::DIRECT;
+    }
+    object = memberExpr->getBase();
+  } else if (isa<clang::CXXOperatorCallExpr>(E)) {
+    // For overloaded operators, the object is passed as the first argument
+    object = E->getArg(0);
+  } else {
+    // A call through a pointer to member function, e.g. (obj.*&A::foo)(), dispatches dynamically
+    return metacg::CallType::VIRTUAL;
+  }
+  return isDispatchedVirtually(method, object, method->getASTContext()) ? metacg::CallType::VIRTUAL
+                                                                        : metacg::CallType::DIRECT;
+}
+
 bool CallGraphNodeGenerator::VisitCallExpr(clang::CallExpr* E) {
   metacg::MCGLogger::logTrace("{} {}", __FUNCTION__, (void*)E);
 
@@ -402,7 +442,7 @@ bool CallGraphNodeGenerator::VisitCallExpr(clang::CallExpr* E) {
     if (!shouldIncludeFunction(directCallee)) {
       return true;
     }
-    addEdge(E->getDirectCallee());
+    addEdge(E->getDirectCallee(), getCallType(E));
   } else if (E->getCalleeDecl() != nullptr) {
     metacg::MCGLogger::logTrace(
         "There is no direct callee, but we can get some declaration this is going to be doable");
@@ -538,7 +578,10 @@ bool CallGraphNodeGenerator::VisitCXXDeleteExpr(clang::CXXDeleteExpr* DE) {
     return true;
   }
 
-  addEdge(DECxxDecl->getDestructor());
+  // Deleting an array never dispatches dynamically, as its static and dynamic type have to be the same
+  const bool isVirtualCall = !DE->isArrayForm() && isDispatchedVirtually(DECxxDecl->getDestructor(), DE->getArgument(),
+                                                                         topLevelFD->getASTContext());
+  addEdge(DECxxDecl->getDestructor(), isVirtualCall ? metacg::CallType::VIRTUAL : metacg::CallType::DIRECT);
   return true;
 }
 
@@ -700,7 +743,7 @@ void CallGraphNodeGenerator::addNode(const clang::FunctionDecl* const D) {
   }
 }
 
-void CallGraphNodeGenerator::addEdge(clang::Decl* Child) {
+void CallGraphNodeGenerator::addEdge(clang::Decl* Child, metacg::CallType callType) {
   assert(isa<clang::NamedDecl>(Child));
   assert(topLevelFD != nullptr);
   assert(Child != nullptr);
@@ -724,9 +767,14 @@ void CallGraphNodeGenerator::addEdge(clang::Decl* Child) {
       // Fixme: This is probably not a good idea but works for now
       if (callgraph->existsAnyEdge(parentName, childName)) {
         // This is to silence warnings about existing edges
-        continue;
+        if (callType != metacg::CallType::VIRTUAL) {
+          continue;
+        }
+      } else {
+        callgraph->addEdge(parentName, childName);
       }
-      callgraph->addEdge(parentName, childName);
+      callgraph->addEdgeMetaData(*callgraph->getFirstNode(parentName), *callgraph->getFirstNode(childName),
+                                 std::make_unique<metacg::CallTypeMD>(callType));
     }
   }
 }
@@ -737,7 +785,7 @@ void CallGraphNodeGenerator::addFunctionPointerAsEntity(clang::Decl* D) {
   assert(!callgraph->hasNode(FP->getDeclName().getAsString()) && "non direct calls should not have a node allready");
   assert(getMangledNames(FP).size() == 1 && "Mangled names for non direct calls should be unique");
   callgraph->insert(getMangledNames(FP).at(0));
-  addEdge(D);
+  addEdge(D, metacg::CallType::INDIRECT);
   assert(!clang::isa<clang::FunctionDecl>(D) &&
          "If this callee decl is a function we would have a direct callee available");
 }
