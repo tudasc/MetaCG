@@ -11,6 +11,7 @@
 #include "metacg/Callgraph.h"
 #include "metacg/LoggerUtil.h"
 #include "metacg/MergePolicy.h"
+#include "metacg/metadata/CallTypeMD.h"
 #include "metacg/metadata/LinkageTypeMD.h"
 #include "metacg/metadata/OverrideMD.h"
 
@@ -130,6 +131,7 @@ size_t addFunctionPointerEdges(Callgraph& cg) {
         MCGLogger::logDebug("Adding function pointer edge '{}' -> '{}'", node->getFunctionName(),
                             cg.getNode(targetId)->getFunctionName());
         cg.addEdge(node->getId(), targetId);
+        cg.addEdgeMetaData({node->getId(), targetId}, std::make_unique<CallTypeMD>(CallType::INDIRECT));
         ++addedEdges;
       }
     }
@@ -186,6 +188,7 @@ size_t addOverrideEdges(Callgraph& cg) {
         MCGLogger::logDebug("Adding override edge '{}' -> '{}' (overrides '{}')", caller->getFunctionName(),
                             cg.getNode(overriderId)->getFunctionName(), node->getFunctionName());
         cg.addEdge(caller->getId(), overriderId);
+        cg.addEdgeMetaData({caller->getId(), overriderId}, std::make_unique<CallTypeMD>(CallType::VIRTUAL));
         ++addedEdges;
       }
     }
@@ -219,8 +222,10 @@ size_t addOverrideEdges(Callgraph& cg) {
  *  After merging, the plugin adds the edges cgcollector2 can only determine for the whole program:
  *  1. Function pointer calls: every node with 'AllAliasMetadata' gets edges to all functions whose signature is in its
  *     'mightCall' list (function pointer parameters of body-less functions and calls through pointers in bodies).
- *  2. Virtual dispatch: every caller of a function gets edges to all functions that (transitively) override it, based on
- *     'OverrideMD' (cgcollector2 --OverrideMD).
+ *  2. Virtual dispatch: every caller of a function gets edges to all functions that (transitively) override it, based
+ *     on 'OverrideMD' (cgcollector2 --OverrideMD).
+ *
+ *  The added edges carry 'CallTypeMD': INDIRECT for step 1 and VIRTUAL for step 2. Existing edges keep their call type.
  *  Step 1 runs first, so a call through a pointer to a virtual member function also reaches its overriders. If the
  *  required metadata is missing, the corresponding step adds no edges.
  */

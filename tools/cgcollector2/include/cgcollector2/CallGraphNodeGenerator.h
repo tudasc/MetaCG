@@ -19,6 +19,7 @@
 
 #include "SharedDefs.h"
 #include <metacg/Callgraph.h>
+#include <metacg/metadata/CallTypeMD.h>
 
 #include <memory>
 #include <unordered_map>
@@ -90,7 +91,10 @@ class CallGraphNodeGenerator : public clang::RecursiveASTVisitor<CallGraphNodeGe
   bool shouldVisitLambdaBody() const { return true; }
 
  private:
-  void addEdge(clang::Decl* Child);
+  /// Adds an edge from topLevelFD to Child and attaches the call type to it.
+  /// An edge only holds one call type. If topLevelFD calls Child in multiple ways, VIRTUAL takes precedence, as the
+  /// call may then also reach the functions overriding Child. Otherwise, the first call type is kept.
+  void addEdge(clang::Decl* Child, metacg::CallType callType = metacg::CallType::DIRECT);
 
   void addFunctionPointerAsEntity(clang::Decl* D);
 

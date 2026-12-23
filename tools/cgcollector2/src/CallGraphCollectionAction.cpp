@@ -17,6 +17,7 @@
 #include "metacg/io/MCGWriter.h"
 #include "metacg/io/VersionFourMCGWriter.h"
 #include "metacg/io/VersionTwoMCGWriter.h"
+#include "metacg/metadata/CallTypeMD.h"
 
 #include "clang/AST/ASTDumper.h"
 
@@ -173,7 +174,11 @@ void CallGraphCollectorConsumer::addOverestimationEdges(metacg::Callgraph* callg
         for (const auto& id : signatureToNodeIdMap.at(pCallTarget)) {
           metacg::MCGLogger::logDebug("Found function with matching signature: {}",
                                       callgraph->getNode(id)->getFunctionName());
-          callgraph->addEdge(node->getId(), id);
+          // An edge that already exists keeps its call type
+          if (callgraph->addEdge(node->getId(), id)) {
+            callgraph->addEdgeMetaData({node->getId(), id},
+                                       std::make_unique<metacg::CallTypeMD>(metacg::CallType::INDIRECT));
+          }
         }
       }
     }

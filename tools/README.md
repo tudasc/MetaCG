@@ -73,6 +73,9 @@ It merges nodes that are externally visible and have the same name and the same 
   `--whole-program`.
 
 Nodes without either metadata are not merged, and a warning is printed.
+
+After merging, the plugin adds edges for calls through function pointers and for virtual calls to overriding functions.
+These edges carry the `callType` metadata `INDIRECT` and `VIRTUAL`, respectively.
 C code must be compiled as C23 or newer, as declarations without a prototype (`int foo();` before C23) have no
 parameter types and would not match their definition.
 
