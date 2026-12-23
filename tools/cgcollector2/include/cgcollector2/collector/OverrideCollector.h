@@ -34,6 +34,11 @@ struct OverrideCollector : public cgcollector2::Plugin {
 
   virtual void computeForGraph(metacg::Callgraph* const cg) {
     for (auto& node : cg->getNodes()) {
+      if (!node->has<ASTNodeMetadata>()) {
+        // Nodes representing function pointers (--alias-model=No) have no function declaration and never override
+        // anything
+        continue;
+      }
       auto decl = node->get<ASTNodeMetadata>()->getFunctionDecl();
 
       if (auto MD = llvm::dyn_cast<clang::CXXMethodDecl>(decl); !MD || !MD->isVirtual()) {
